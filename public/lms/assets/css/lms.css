@@ -1,0 +1,42 @@
+/* Tambahan LMS MA Ar-Rahma – memakai variabel warna template (main.css tidak diubah) */
+.lms-logo{font-size:26px;font-weight:700;color:var(--header);letter-spacing:-.5px;line-height:1}
+.lms-logo b{color:var(--theme)}.lms-logo-white{color:#fff}
+.lms-notif{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:6px;border-radius:9px;background:var(--theme);color:#fff;font-size:11px;text-align:center;vertical-align:middle}
+.lms-card{background:#fff;border:1px solid var(--border-2);border-radius:14px;padding:26px;box-shadow:var(--box-shadow);height:100%}
+.lms-card h3,.lms-card h4{color:var(--header);margin-bottom:16px}
+.lms-card h3{font-size:22px}.lms-card h4{font-size:18px}
+.lms-bg{background:var(--bg)}
+.lms-stat{display:flex;gap:16px;align-items:center}
+.lms-stat .ico{width:56px;height:56px;border-radius:50%;background:var(--theme);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.lms-stat h3{margin:0;font-size:28px}.lms-stat p{margin:0}
+.lms-item{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px dashed var(--border)}
+.lms-item:last-child{border-bottom:0}.lms-item h5{margin:0 0 2px;font-size:16px;color:var(--header)}.lms-item small{color:var(--text)}
+.lms-pill{display:inline-block;padding:3px 12px;border-radius:30px;font-size:12px;font-weight:600;background:var(--bg);color:var(--header);white-space:nowrap}
+.lms-pill.ok{background:#e3f5ea;color:#13803f}.lms-pill.warn{background:#fff3d6;color:#9a6400}.lms-pill.bad{background:#fde4e3;color:var(--theme)}.lms-pill.info{background:#e2ecfb;color:var(--theme-2)}
+.lms-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;border:0}
+.lms-tabs .nav-link,.lms-tabs button{border:1px solid var(--border-2);background:#fff;border-radius:30px;padding:8px 20px;color:var(--header);font-weight:500}
+.lms-tabs .nav-link.active,.lms-tabs button.active{background:var(--theme);border-color:var(--theme);color:#fff}
+.lms-table{width:100%}.lms-table th{background:var(--bg);color:var(--header);font-weight:600;padding:12px 14px;white-space:nowrap}
+.lms-table td{padding:12px 14px;border-bottom:1px solid var(--border-2);vertical-align:middle}
+.lms-wrap{overflow-x:auto}
+.lms-card .progress{height:10px;border-radius:10px;background:var(--bg)}.lms-card .progress-bar{background:var(--theme);border-radius:10px}
+.lms-form label{display:block;font-weight:600;color:var(--header);margin-bottom:6px}
+.lms-form .form-control,.lms-form .form-select,.lms-form select,.lms-form textarea{width:100%;border:1px solid var(--border-2);border-radius:8px;padding:12px 16px;background:#fff}
+.lms-form .nice-select{width:100%;float:none;height:auto;line-height:1.6;border-radius:8px;padding:12px 40px 12px 16px}
+.lms-mat{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--border)}
+.lms-mat .ico{width:42px;height:42px;border-radius:10px;background:var(--bg);color:var(--theme);display:grid;place-items:center;flex:none}
+.lms-mat .grow{flex:1}.lms-mat.done .ico{background:#e3f5ea;color:#13803f}
+.lms-timer{font-size:30px;font-weight:700;color:var(--theme);font-variant-numeric:tabular-nums}
+.lms-qnav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lms-qnav button{height:42px;border-radius:8px;border:1px solid var(--border-2);background:#fff;font-weight:600}
+.lms-qnav button.answered{background:var(--theme-2);border-color:var(--theme-2);color:#fff}
+.lms-qnav button.flag{background:#f5a623;border-color:#f5a623;color:#fff}.lms-qnav button.current{outline:3px solid var(--theme)}
+.lms-opt{display:flex;gap:12px;align-items:center;padding:14px 18px;border:1px solid var(--border-2);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.lms-opt:hover{border-color:var(--theme)}.lms-opt.sel{border-color:var(--theme);background:#fdeceb}
+.lms-opt.right{border-color:#13803f;background:#e3f5ea}.lms-opt.wrong{border-color:var(--theme);background:#fde4e3}
+.lms-note{border-left:4px solid var(--theme);background:#fdeceb;padding:12px 16px;border-radius:6px;margin-top:10px}
+.lms-notif-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px dashed var(--border)}
+.lms-notif-item .ico{width:46px;height:46px;border-radius:50%;background:var(--bg);color:var(--theme-2);display:grid;place-items:center;flex:none}
+.lms-notif-item.unread{background:linear-gradient(90deg,#fdeceb,transparent);margin:0 -26px;padding-left:26px;padding-right:26px}
+.lms-hide{display:none!important}
+@media(max-width:575px){.lms-card{padding:18px}.lms-item{flex-direction:column;align-items:flex-start}}
