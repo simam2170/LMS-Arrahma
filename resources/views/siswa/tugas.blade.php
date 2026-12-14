@@ -1,38 +1,56 @@
 @extends('layouts.siswa')
-@section('title','Tugas & Proyek P5')
+@section('title','Tugas')
 @section('content')
-@php
-$tugas=[['Latihan Soal Limit Fungsi','Matematika','Besok, 23.59','belum',null,null],
-['Laporan Praktikum Kinematika','Fisika','Jumat, 23.59','revisi',null,'Tambahkan analisis grafik v–t dan perbaiki kesimpulan.'],
-['Proyek P5: Kebun Sekolah','P5','Senin, 23.59','belum',null,null],
-['Rangkuman Bab 2','Fiqih','2 Des 2026','dikumpulkan',null,null],
-['Esai Sumpah Pemuda','Bahasa Indonesia','28 Nov 2026','dinilai','88','Argumen kuat, perhatikan ejaan.']];
-$st=['belum'=>['Belum dikumpulkan','bad'],'dikumpulkan'=>['Menunggu penilaian','warn'],'dinilai'=>['Sudah dinilai','ok'],'revisi'=>['Perlu revisi','info']];
-$riwayat=[['09 Des 2026 08.12','Laporan Praktikum Kinematika','laporan_v2.pdf','Terkirim ulang'],['06 Des 2026 20.41','Laporan Praktikum Kinematika','laporan_v1.pdf','Dikembalikan'],['02 Des 2026 19.05','Rangkuman Bab 2','foto_catatan.jpg','Terkirim'],['27 Nov 2026 21.30','Esai Sumpah Pemuda','esai.docx','Dinilai']];
-@endphp
 <section class="section-padding fix lms-bg"><div class="container">
-  <div class="lms-tabs">@foreach(['all'=>'Semua','belum'=>'Belum','dikumpulkan'=>'Dikumpulkan','revisi'=>'Revisi','dinilai'=>'Dinilai'] as $k=>$l)<button type="button" data-filter="{{ $k }}" class="{{ $loop->first?'active':'' }}">{{ $l }}</button>@endforeach</div>
-  <div class="row g-4 mb-5">@foreach($tugas as $t)
-    <div class="col-lg-6" data-status="{{ $t[3] }}"><div class="lms-card">
-      <div class="d-flex justify-content-between gap-2"><h4>{{ $t[0] }}</h4><span class="lms-pill {{ $st[$t[3]][1] }}">{{ $st[$t[3]][0] }}</span></div>
-      <p class="mb-2"><i class="fa-solid fa-book me-1"></i>{{ $t[1] }} &nbsp; <i class="fa-regular fa-clock me-1"></i>{{ $t[2] }}</p>
-      @if($t[4])<p class="mb-2">Nilai: <b class="text-dark">{{ $t[4] }}</b></p>@endif
-      @if($t[5])<div class="lms-note"><b>Catatan guru:</b> {{ $t[5] }}</div>@endif
-      @if(in_array($t[3],['belum','revisi']))<button class="theme-btn mt-3" data-bs-toggle="modal" data-bs-target="#modalTugas">{{ $t[3]=='revisi'?'Kirim Revisi':'Kumpulkan' }} <i class="fa-solid fa-upload"></i></button>@endif
-    </div></div>@endforeach</div>
-  <div class="lms-card"><h3>Riwayat Pengumpulan</h3><div class="lms-wrap"><table class="lms-table"><thead><tr><th>Waktu</th><th>Tugas</th><th>Berkas</th><th>Status</th></tr></thead>
-    <tbody>@foreach($riwayat as $r)<tr><td>{{ $r[0] }}</td><td>{{ $r[1] }}</td><td>{{ $r[2] }}</td><td>{{ $r[3] }}</td></tr>@endforeach</tbody></table></div></div>
+  @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+  @if($errors->any())<div class="alert alert-danger">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+
+  @forelse($tugas as $t)
+    @php $k = $kiriman->get($t->id); @endphp
+    <div class="lms-card lms-form mb-4">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+          <h4 class="mb-1">{{ $t->judul }}</h4>
+          <small>{{ $t->pengampuKelas->mataPelajaran->nama }} · Tenggat {{ $t->tenggat->format('d/m/Y H:i') }}</small>
+        </div>
+        <div>
+          @if($k && $k->status === 'dinilai')<span class="lms-pill ok">Nilai {{ $k->nilai }}</span>
+          @elseif($k)<span class="lms-pill info">Menunggu dinilai</span>
+          @elseif($t->tenggat->isPast())<span class="lms-pill bad">Lewat tenggat</span>
+          @else<span class="lms-pill warn">Belum dikumpulkan</span>@endif
+        </div>
+      </div>
+
+      @if($t->deskripsi)<p class="mt-2" style="white-space:pre-line">{{ $t->deskripsi }}</p>@endif
+      @if($t->rubrikTugas->isNotEmpty())
+        <p class="mb-2"><b>Penilaian:</b> {{ $t->rubrikTugas->map(fn ($r) => "{$r->kriteria} ({$r->bobot})")->join(', ') }}</p>
+      @endif
+
+      @if($k)
+        <p class="mb-2">
+          Terkirim {{ $k->dikumpulkan_pada->format('d/m/Y H:i') }} (versi {{ $k->versi }})
+          @if($k->berkas) · <a href="{{ route('siswa.tugas.berkas', $k) }}">Unduh berkas saya</a>@endif
+          @if($k->tautan) · <a href="{{ $k->tautan }}" target="_blank" rel="noopener noreferrer">Tautan saya</a>@endif
+        </p>
+        @if($k->umpan_balik)<div class="lms-note mb-2"><b>Umpan balik guru:</b> {{ $k->umpan_balik }}</div>@endif
+      @endif
+
+      @if(! $k || $k->status !== 'dinilai')
+        <button type="button" class="lms-btn-sm" data-bs-toggle="collapse" data-bs-target="#kirim-{{ $t->id }}">{{ $k ? 'Kirim ulang' : 'Kumpulkan' }}</button>
+        <div class="collapse mt-3" id="kirim-{{ $t->id }}">
+          <form method="POST" action="{{ route('siswa.tugas.kumpul', $t) }}" enctype="multipart/form-data" class="row g-3">
+            @csrf
+            <div class="col-12"><label>Berkas (maks 20 MB)</label><input type="file" class="form-control" name="berkas" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.zip"></div>
+            <div class="col-12"><label>Tautan (opsional)</label><input type="url" class="form-control" name="tautan" placeholder="https://..."></div>
+            <div class="col-12"><label>Kode program (opsional)</label><textarea class="form-control" name="kode" rows="3"></textarea></div>
+            <div class="col-12"><label>Catatan (opsional)</label><textarea class="form-control" name="catatan" rows="2"></textarea></div>
+            <div class="col-12"><button class="theme-btn" type="submit">Kirim Tugas <i class="fa-solid fa-paper-plane"></i></button></div>
+          </form>
+        </div>
+      @endif
+    </div>
+  @empty
+    <div class="lms-card text-center">Belum ada tugas untuk kelas kamu.</div>
+  @endforelse
 </div></section>
-<div class="modal fade" id="modalTugas" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content lms-form" id="form-tugas" enctype="multipart/form-data">@csrf
-  <div class="modal-header"><h5 class="modal-title">Kumpulkan Tugas</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-  <div class="modal-body">
-    <label>Jenis pengumpulan</label><select id="jenis-tugas" name="jenis" class="mb-3"><option value="dokumen">Dokumen</option><option value="foto">Foto catatan</option><option value="kode">Kode</option><option value="tautan">Tautan</option></select>
-    <div data-jenis="dokumen" class="mb-3"><input type="file" name="dokumen" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx"></div>
-    <div data-jenis="foto" class="mb-3 lms-hide"><input type="file" name="foto" class="form-control" accept="image/*" data-preview="#prev-tugas"><img id="prev-tugas" class="lms-hide mt-2 rounded" style="max-height:140px" alt="Pratinjau"></div>
-    <div data-jenis="kode" class="mb-3 lms-hide"><textarea name="kode" rows="5" style="font-family:monospace" placeholder="Tempel kode di sini"></textarea></div>
-    <div data-jenis="tautan" class="mb-3 lms-hide"><input type="url" name="tautan" class="form-control" placeholder="https://..."></div>
-    <label>Catatan untuk guru</label><textarea name="catatan" rows="2"></textarea><div id="hasil-tugas" class="mt-3"></div>
-  </div>
-  <div class="modal-footer"><button type="submit" class="theme-btn">Kirim <i class="fa-solid fa-paper-plane"></i></button></div>
-</form></div></div>
 @endsection

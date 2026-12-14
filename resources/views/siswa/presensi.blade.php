@@ -6,7 +6,7 @@
   <div class="col-lg-6"><div class="lms-card lms-form">
     <h3>Presensi Mandiri</h3>
     <div class="lms-item"><div><h5>Matematika – Bu Rina</h5><small>07.00–08.30 · R.201</small></div><span class="lms-pill ok">Sesi dibuka</span></div>
-    <form id="form-checkin" class="mt-3" autocomplete="off">@csrf
+    <form id="form-checkin" data-url="{{ route('siswa.presensi.absen') }}" class="mt-3" autocomplete="off">@csrf
       <label for="kode-sesi">Kode sesi dari guru</label>
       <input type="text" id="kode-sesi" class="form-control mb-3" maxlength="6" placeholder="Contoh: A7K29X" style="text-transform:uppercase;letter-spacing:4px;font-size:20px">
       <button type="submit" id="btn-checkin" class="theme-btn">Check-in Hadir <i class="fa-solid fa-check"></i></button>

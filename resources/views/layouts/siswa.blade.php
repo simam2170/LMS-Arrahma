@@ -8,6 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="MA Ar-Rahma">
         <meta name="description" content="LMS MA Ar-Rahma">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <!-- ======== Page title ============ -->
         <title>@yield('title') – LMS MA Ar-Rahma</title>
         <!--<< Favcion >>-->
@@ -153,7 +154,12 @@
                                 <a href="#" class="main-header__search search-toggler">
                                 <i class="fa-regular fa-magnifying-glass"></i>
                             </a>
-                                <a href="{{ route('login') }}" class="theme-btn">Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="theme-btn border-0">
+                                        Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                    </button>
+                                </form>
                                 <div class="header__hamburger my-auto">
                                 <div class="sidebar__toggle">
                                     <i class="fa-solid fa-bars-staggered"></i>
@@ -179,11 +185,6 @@
             </div>
         </div>
 
-        <div class="lms-shell">
-            <aside class="lms-sidebar">
-                @include('partials.menu-siswa')
-            </aside>
-            <main class="lms-main">
         <!-- Breadcrumb-Wrapper Section Start -->
         <section class="breadcrumb-wrapper fix bg-cover" style="background-image: url({{ asset('lms/assets/img/inner-page/breadcrumb.jpg') }});">
             <div class="shape"><img src="{{ asset('lms/assets/img/inner-page/shape.png') }}" alt="img"></div>
@@ -194,8 +195,7 @@
         </section>
 
         @yield('content')
-            </main>
-        </div>
+
 
         <footer class="footer-section fix bg-cover" style="background-image: url({{ asset('lms/assets/img/home-1/footer-bg.jpg') }});">
             <div class="container"><div class="footer-wrapper"><div class="row"><div class="col-xl-12"><div class="footer-item">

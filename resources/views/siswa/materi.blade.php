@@ -1,25 +1,107 @@
 @extends('layouts.siswa')
 @section('title','Modul & Bahan Ajar')
 @section('content')
-@php
-$ico=['PDF'=>'fa-file-pdf','Video'=>'fa-circle-play','Slide'=>'fa-file-powerpoint'];
-$materi=['Matematika'=>['Bab 1 – Fungsi'=>[['PDF','Modul Fungsi Komposisi',1],['Video','Pembahasan Fungsi Invers',1],['Slide','Ringkasan Bab 1',0]],'Bab 2 – Limit'=>[['PDF','Modul Limit Fungsi',0],['Video','Limit Tak Hingga',0],['Slide','Latihan Soal',0]]],
- 'Fisika'=>['Bab 1 – Kinematika'=>[['PDF','Modul Gerak Lurus',1],['Video','Gerak Parabola',0],['Slide','Ringkasan Kinematika',0]],'Bab 2 – Dinamika'=>[['PDF','Hukum Newton',0],['Slide','Gaya Gesek',0]]],
- 'Fiqih'=>['Bab 1 – Thaharah'=>[['PDF','Modul Thaharah',1],['Video','Praktik Wudhu',1]],'Bab 2 – Shalat'=>[['PDF','Syarat dan Rukun',0],['Slide','Shalat Jamak Qashar',0]]]];
-@endphp
+@php $ico = ['pdf' => 'fa-file-pdf', 'video' => 'fa-circle-play', 'slide' => 'fa-file-powerpoint', 'tautan' => 'fa-link']; @endphp
+
 <section class="section-padding fix lms-bg"><div class="container">
-  <div class="nav lms-tabs">@foreach($materi as $m=>$b)<button type="button" class="nav-link {{ $loop->first?'active':'' }}" data-bs-toggle="tab" data-bs-target="#m-{{ $loop->index }}">{{ $m }}</button>@endforeach</div>
-  <div class="tab-content">@foreach($materi as $m=>$babs)
-  <div class="tab-pane fade {{ $loop->first?'show active':'' }}" id="m-{{ $loop->index }}">
-    <div class="lms-card mb-4" data-mat-progress="{{ $m }}"><div class="d-flex justify-content-between mb-2"><h4 class="mb-0">Progres {{ $m }}</h4><b class="pct">0%</b></div><div class="progress"><div class="progress-bar" style="width:0"></div></div></div>
-    <div class="accordion" id="acc-{{ $loop->index }}">@foreach($babs as $bab=>$items)
-      <div class="accordion-item mb-3 border rounded"><h2 class="accordion-header"><button class="accordion-button {{ $loop->first?'':'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#c-{{ $loop->parent->index }}-{{ $loop->index }}">{{ $bab }}</button></h2>
-        <div id="c-{{ $loop->parent->index }}-{{ $loop->index }}" class="accordion-collapse collapse {{ $loop->first?'show':'' }}" data-bs-parent="#acc-{{ $loop->parent->index }}"><div class="accordion-body">
-          @foreach($items as $it)<div class="lms-mat"><div class="ico"><i class="fa-solid {{ $ico[$it[0]] }}"></i></div>
-            <div class="grow"><b>{{ $it[1] }}</b><br><small>{{ $it[0] }}</small></div>
-            <a href="#" class="lms-pill info">{{ $it[0]=='Video'?'Tonton':'Unduh' }}</a>
-            <label class="ms-2"><input type="checkbox" class="mat-check form-check-input" data-mapel="{{ $m }}" {{ $it[2]?'checked':'' }}> Selesai</label></div>@endforeach
-        </div></div></div>@endforeach</div>
-  </div>@endforeach</div>
+  @if($grup->isEmpty())
+    <div class="lms-card text-center">Belum ada materi untuk kelas kamu.</div>
+  @else
+  <div class="nav lms-tabs">
+    @foreach($grup as $mapel => $babs)
+      <button type="button" class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#m-{{ $loop->index }}">{{ $mapel }}</button>
+    @endforeach
+  </div>
+
+  <div class="tab-content">
+  @foreach($grup as $mapel => $babs)
+    @php
+      $ids    = $babs->flatten(1)->pluck('id');
+      $persen = $ids->count() ? round($ids->intersect($selesai)->count() / $ids->count() * 100) : 0;
+    @endphp
+    <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="m-{{ $loop->index }}">
+      <div class="lms-card mb-4">
+        <div class="d-flex justify-content-between mb-2">
+          <h4 class="mb-0">Progres {{ $mapel }}</h4><b class="persen">{{ $persen }}%</b>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:{{ $persen }}%"></div></div>
+      </div>
+
+      <div class="accordion" id="acc-{{ $loop->index }}">
+      @foreach($babs as $bab => $items)
+        <div class="accordion-item mb-3 border rounded">
+          <h2 class="accordion-header">
+            <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#c-{{ $loop->parent->index }}-{{ $loop->index }}">{{ $bab }}</button>
+          </h2>
+          <div id="c-{{ $loop->parent->index }}-{{ $loop->index }}" class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}" data-bs-parent="#acc-{{ $loop->parent->index }}">
+            <div class="accordion-body">
+            @foreach($items as $m)
+              <div class="lms-mat">
+                <div class="ico"><i class="fa-solid {{ $ico[$m->jenis] ?? 'fa-file' }}"></i></div>
+                <div class="grow"><b>{{ $m->judul }}</b><br><small>{{ $m->jenis === 'pdf' ? 'PDF' : ucfirst($m->jenis) }}</small></div>
+
+                @if($m->berkas)
+                  <a href="{{ route('siswa.materi.berkas', $m) }}" class="lms-pill info" @if($m->jenis !== 'slide') target="_blank" @endif>
+                    {{ $m->jenis === 'video' ? 'Tonton' : ($m->jenis === 'slide' ? 'Unduh' : 'Buka') }}
+                  </a>
+                @endif
+                @if($m->tautan)
+                  <a href="{{ $m->tautan }}" class="lms-pill info" target="_blank" rel="noopener noreferrer">
+                    {{ $m->jenis === 'video' ? 'Tonton' : 'Buka tautan' }}
+                  </a>
+                @endif
+
+                <label class="ms-2">
+                  <input type="checkbox" class="form-check-input cek-materi" data-url="{{ route('siswa.materi.selesai', $m) }}" @checked(in_array($m->id, $selesai))> Selesai
+                </label>
+              </div>
+            @endforeach
+            </div>
+          </div>
+        </div>
+      @endforeach
+      </div>
+    </div>
+  @endforeach
+  </div>
+  @endif
 </div></section>
+
+<script>
+document.querySelectorAll('.cek-materi').forEach(function (cek) {
+  cek.addEventListener('change', async function () {
+    const pane = cek.closest('.tab-pane');
+
+    function hitung() {
+      const semua  = pane.querySelectorAll('.cek-materi');
+      const sudah  = pane.querySelectorAll('.cek-materi:checked');
+      const persen = Math.round(sudah.length / semua.length * 100) + '%';
+      pane.querySelector('.persen').textContent = persen;
+      pane.querySelector('.progress-bar').style.width = persen;
+    }
+
+    cek.disabled = true;
+    hitung();
+
+    try {
+      const res = await fetch(cek.dataset.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ selesai: cek.checked })
+      });
+      if (!res.ok) throw new Error(res.status);
+    } catch (e) {
+      cek.checked = !cek.checked; // kembalikan jika gagal disimpan
+      hitung();
+      alert('Gagal menyimpan. Muat ulang halaman lalu coba lagi.');
+    } finally {
+      cek.disabled = false;
+    }
+  });
+});
+</script>
 @endsection

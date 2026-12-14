@@ -8,6 +8,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="MA Ar-Rahma">
         <meta name="description" content="LMS MA Ar-Rahma">
+        <meta name="description" content="LMS MA Ar-Rahma">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <!-- ======== Page title ============ -->
         <title>@yield('title') – Guru – LMS MA Ar-Rahma</title>
         <!--<< Favcion >>-->
@@ -153,7 +155,12 @@
                                 <a href="#" class="main-header__search search-toggler">
                                 <i class="fa-regular fa-magnifying-glass"></i>
                             </a>
-                                <a href="#" class="theme-btn">Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="theme-btn border-0">
+                                        Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                    </button>
+                                </form>
                                 <div class="header__hamburger my-auto">
                                 <div class="sidebar__toggle">
                                     <i class="fa-solid fa-bars-staggered"></i>

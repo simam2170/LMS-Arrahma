@@ -18,26 +18,20 @@
         <span class="lms-logo">MA <b>Ar-Rahma</b></span>
         <p class="mt-2 mb-0">Masuk ke Learning Management System</p>
       </div>
-      <form method="POST" action="{{ route('login.demo') }}">
+      <form method="POST" action="{{ route('login') }}">
         @csrf
-        <label>Masuk sebagai</label>
-        <div class="d-flex gap-4 mb-3">
-          <label class="d-flex align-items-center gap-2" style="font-weight:400">
-            <input type="radio" name="role" value="siswa" class="form-check-input mt-0" checked> Siswa
-          </label>
-          <label class="d-flex align-items-center gap-2" style="font-weight:400">
-            <input type="radio" name="role" value="guru" class="form-check-input mt-0"> Guru
-          </label>
-        </div>
-
         <label for="username">NISN / NIP</label>
-        <input type="text" id="username" name="username" class="form-control mb-3" placeholder="Masukkan NISN atau NIP">
+        <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control mb-3" autofocus required>
+        @error('username')<div class="lms-note mb-3">{{ $message }}</div>@enderror
 
         <label for="password">Kata sandi</label>
-        <input type="password" id="password" name="password" class="form-control mb-4" placeholder="Masukkan kata sandi">
+        <input type="password" id="password" name="password" class="form-control mb-3" required>
+        @error('password')<div class="lms-note mb-3">{{ $message }}</div>@enderror
 
+        <label class="d-flex align-items-center gap-2 mb-4" style="font-weight:400">
+          <input type="checkbox" name="remember" class="form-check-input mt-0"> Ingat saya
+        </label>
         <button type="submit" class="theme-btn w-100 justify-content-center">Masuk <i class="fa-solid fa-arrow-right"></i></button>
-        <p class="small text-center mt-3 mb-0">Mode tampilan: belum terhubung ke database.</p>
       </form>
     </div>
   </div></div></div>
