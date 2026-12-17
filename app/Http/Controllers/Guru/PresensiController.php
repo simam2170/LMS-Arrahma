@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Kelas, Presensi, SesiPresensi, Siswa};
+use App\Models\{Kelas, PengajuanIzin, PengampuKelas, Presensi, SesiPresensi, Siswa};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PresensiController extends Controller
@@ -20,17 +21,29 @@ class PresensiController extends Controller
 
     public function index()
     {
-        $kelas = Kelas::orderBy('nama')->get();
+        $guru = auth()->user()->guru;
+        abort_if(! $guru, 403, 'Akun ini belum terhubung ke data guru.');
 
-        $sesiAktif = SesiPresensi::where('guru_id', $this->guruId())
+        $kelasIds = PengampuKelas::where('guru_id', $guru->id)->pluck('kelas_id')
+            ->merge($guru->kelas()->pluck('id'))
+            ->unique()
+            ->values();
+
+        $kelas = $kelasIds->isNotEmpty()
+            ? Kelas::whereIn('id', $kelasIds)->orderBy('nama')->get()
+            : Kelas::orderBy('nama')->get();
+
+        $sesiAktif = SesiPresensi::where('guru_id', $guru->id)
             ->where('status', 'buka')
             ->where('berakhir_pada', '>', now())
             ->latest()->first();
 
-        $izin = [ // masih dummy
-            ['Dimas Pratama', 'Sakit', '09 Des', 'Demam, ada surat dokter'],
-            ['Eka Lestari', 'Izin', '09 Des', 'Acara keluarga'],
-        ];
+        $izin = PengajuanIzin::with('siswa')
+            ->when($kelasIds->isNotEmpty(), fn ($q) => $q->whereHas('siswa', fn ($s) => $s->whereIn('kelas_id', $kelasIds)))
+            ->orderByRaw("CASE WHEN status = 'menunggu' THEN 0 ELSE 1 END")
+            ->latest()
+            ->take(20)
+            ->get();
 
         return view('guru.presensi', compact('kelas', 'sesiAktif', 'izin'));
     }
@@ -128,6 +141,44 @@ class PresensiController extends Controller
         ]);
 
         return response()->json(['ok' => true]);
+    }
+
+    public function keputusanIzin(Request $request, PengajuanIzin $izin)
+    {
+        $guruId = $this->guruId();
+        $data = $request->validate([
+            'status' => 'required|in:disetujui,ditolak',
+        ]);
+
+        DB::transaction(function () use ($izin, $data, $guruId) {
+            $izin->update([
+                'status'          => $data['status'],
+                'diputuskan_oleh' => $guruId,
+            ]);
+
+            if ($data['status'] === 'disetujui') {
+                $sesiIds = SesiPresensi::where('kelas_id', $izin->siswa->kelas_id)
+                    ->whereDate('mulai_pada', $izin->tanggal)
+                    ->pluck('id');
+
+                if ($sesiIds->isNotEmpty()) {
+                    Presensi::whereIn('sesi_presensi_id', $sesiIds)
+                        ->where('siswa_id', $izin->siswa_id)
+                        ->where('status', 'alpa')
+                        ->update(['status' => strtolower($izin->jenis)]);
+                }
+            }
+        });
+
+        return back()->with('success', 'Keputusan pengajuan izin disimpan.');
+    }
+
+    public function suratIzin(PengajuanIzin $izin)
+    {
+        $this->guruId();
+        abort_unless($izin->foto_surat && Storage::disk('local')->exists($izin->foto_surat), 404, 'Surat tidak ditemukan.');
+
+        return response()->file(Storage::disk('local')->path($izin->foto_surat));
     }
 
     private function otorisasi(SesiPresensi $sesi): void

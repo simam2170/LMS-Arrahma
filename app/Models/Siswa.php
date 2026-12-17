@@ -8,7 +8,14 @@ class Siswa extends Model
 {
     protected $table = 'siswas';
 
-    protected $fillable = ['user_id', 'kelas_id', 'nisn', 'nama', 'jenis_kelamin', 'nama_wali', 'telepon_wali'];
+    protected $fillable = [
+        'user_id', 'kelas_id', 'nis', 'nisn', 'nama', 'jenis_kelamin',
+        'tempat_lahir', 'tanggal_lahir', 'no_hp', 'alamat', 'nama_wali', 'telepon_wali',
+    ];
+
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+    ];
 
     public function user()
     {
@@ -18,6 +25,16 @@ class Siswa extends Model
     public function kelas()
     {
         return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
+    public function rombel()
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
+    public function getRombelIdAttribute()
+    {
+        return $this->kelas_id;
     }
 
     public function presensis()

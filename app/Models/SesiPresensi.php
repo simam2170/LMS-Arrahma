@@ -19,7 +19,7 @@ class SesiPresensi extends Model
 
     public function guru()
     {
-        return $this->belongsTo(Guru::class, 'user_id');
+        return $this->belongsTo(Guru::class, 'guru_id');
     }
 
     public function presensis()

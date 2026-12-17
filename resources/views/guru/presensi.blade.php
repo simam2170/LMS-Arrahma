@@ -1,7 +1,10 @@
 @extends('layouts.guru')
 @section('title','Kontrol Presensi Kelas')
 @section('content')
-<section class="section-padding fix lms-bg"><div class="container"><div class="row g-4">
+<section class="section-padding fix lms-bg"><div class="container">
+  @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+  @if($errors->any())<div class="alert alert-danger">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+  <div class="row g-4">
   <div class="col-lg-4"><div class="lms-card lms-form"><h3>Sesi Presensi</h3>
     <label>Kelas</label>
     <select id="kelas">
@@ -10,9 +13,9 @@
       @endforeach
     </select>
     <label class="mt-3">Pertemuan ke-</label>
-    <input type="number" id="pertemuan" class="form-control" value="{{ $sesiAktif->pertemuan_ke ?? 1 }}" min="1">
+    <input type="number" id="pertemuan" class="form-control" value="{{ $sesiAktif->pertemuan ?? 1 }}" min="1">
     <label class="mt-3">Durasi sesi (menit)</label>
-    <input type="number" id="durasi" class="form-control" value="{{ $sesiAktif->durasi_menit ?? 15 }}" min="1">
+    <input type="number" id="durasi" class="form-control" value="{{ $sesiAktif ? $sesiAktif->durasiMenit() : 15 }}" min="1">
     <div class="text-center my-4">
       <div class="lms-code" id="kode-aktif">––––––</div>
       <span id="status-sesi" class="lms-pill">Sesi ditutup</span> <small id="sisa" class="ms-2"></small>
@@ -40,8 +43,15 @@
 
   <div class="col-12"><div class="lms-card"><h3>Pengajuan Izin / Sakit</h3><div class="lms-wrap"><table class="lms-table">
     <thead><tr><th>Siswa</th><th>Jenis</th><th>Tanggal</th><th>Keterangan</th><th>Surat</th><th>Keputusan</th></tr></thead><tbody>
-    @foreach($izin as $z)<tr><td><b>{{ $z[0] }}</b></td><td>{{ $z[1] }}</td><td>{{ $z[2] }}</td><td>{{ $z[3] }}</td><td><a href="#" class="lms-pill info">Lihat foto</a></td>
-      <td class="keputusan"><button type="button" class="lms-btn-sm ok izin-ok">Setujui</button> <button type="button" class="lms-btn-sm no izin-no">Tolak</button></td></tr>@endforeach
+    @forelse($izin as $z)<tr><td><b>{{ $z->siswa->nama ?? '-' }}</b></td><td>{{ ucfirst($z->jenis) }}</td><td>{{ $z->tanggal->format('d M Y') }}</td><td>{{ $z->keterangan }}</td><td>@if($z->foto_surat)<a href="{{ route('guru.presensi.izin.surat', $z) }}" target="_blank" class="lms-pill info">Lihat foto</a>@else – @endif</td>
+      <td class="keputusan">
+        @if($z->status === 'menunggu')
+          <form method="POST" action="{{ route('guru.presensi.izin.keputusan', $z) }}" class="d-inline">@csrf @method('PATCH')<input type="hidden" name="status" value="disetujui"><button type="submit" class="lms-btn-sm ok">Setujui</button></form>
+          <form method="POST" action="{{ route('guru.presensi.izin.keputusan', $z) }}" class="d-inline">@csrf @method('PATCH')<input type="hidden" name="status" value="ditolak"><button type="submit" class="lms-btn-sm no">Tolak</button></form>
+        @else
+          <span class="lms-pill {{ $z->status === 'disetujui' ? 'ok' : 'bad' }}">{{ ucfirst($z->status) }}</span>
+        @endif
+      </td></tr>@empty<tr><td colspan="6" class="text-center">Belum ada pengajuan izin/sakit.</td></tr>@endforelse
   </tbody></table></div></div></div>
 </div></div></section>
 @endsection

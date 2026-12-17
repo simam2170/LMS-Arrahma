@@ -83,7 +83,7 @@
                 <li><i class="fa-solid fa-user-tie"></i> Wali Kelas {{ $guru['wali'] ?? 'XI IPA 1' }}</li>
                 <li><i class="fa-solid fa-id-card"></i> NIP {{ $guru['nip'] ?? '199001012015032001' }}</li>
             </ul></div>
-            <div class="header-right"><div class="social-item"><span class="text-white small">Tahun Ajaran 2026/2027 · Semester Ganjil</span></div></div>
+            <div class="header-right"><div class="social-item"><span class="text-white small">{{ $labelTahunAjaran ?? 'Tahun Ajaran 2026/2027 · Semester Ganjil' }}</span></div></div>
         </div></div></div>
 
         <!-- Offcanvas Area Start -->

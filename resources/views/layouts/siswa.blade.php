@@ -81,7 +81,7 @@
                 <li><i class="fa-solid fa-users"></i> Kelas {{ $siswa['kelas'] ?? 'XI IPA 1' }}</li>
                 <li><i class="fa-solid fa-id-card"></i> NISN {{ $siswa['nisn'] ?? '0012345678' }}</li>
             </ul></div>
-            <div class="header-right"><div class="social-item"><span class="text-white small">Tahun Ajaran 2026/2027 · Semester Ganjil</span></div></div>
+            <div class="header-right"><div class="social-item"><span class="text-white small">{{ $labelTahunAjaran ?? 'Tahun Ajaran 2026/2027 · Semester Ganjil' }}</span></div></div>
         </div></div></div>
 
         <!-- Offcanvas Area Start -->
@@ -143,7 +143,7 @@
 <li class="{{ request()->routeIs('siswa.ujian*') ? 'active' : '' }}"><a href="{{ route('siswa.ujian') }}">Ujian</a></li>
 <li class="{{ request()->routeIs('siswa.nilai') ? 'active' : '' }}"><a href="{{ route('siswa.nilai') }}">Nilai</a></li>
 <li class="{{ request()->routeIs('siswa.pembayaran') ? 'active' : '' }}"><a href="{{ route('siswa.pembayaran') }}">Pembayaran</a></li>
-<li class="{{ request()->routeIs('siswa.notifikasi') ? 'active' : '' }}"><a href="{{ route('siswa.notifikasi') }}">Notifikasi<span class="lms-notif notif-count">4</span></a></li>
+<li class="{{ request()->routeIs('siswa.notifikasi') ? 'active' : '' }}"><a href="{{ route('siswa.notifikasi') }}">Notifikasi<span class="lms-notif notif-count {{ ($unreadNotifCount ?? 0) ? '' : 'lms-hide' }}">{{ $unreadNotifCount ?? 0 }}</span></a></li>
 </ul>
 </nav>
                                 </div>

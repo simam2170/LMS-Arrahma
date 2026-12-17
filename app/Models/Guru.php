@@ -8,7 +8,7 @@ class Guru extends Model
 {
     protected $table = 'gurus';
 
-    protected $fillable = ['user_id', 'nip', 'nama', 'telepon'];
+    protected $fillable = ['user_id', 'nip', 'nama', 'jenis_kelamin', 'telepon', 'no_hp', 'alamat'];
 
     public function user()
     {

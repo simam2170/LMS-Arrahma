@@ -75,29 +75,92 @@
     if(window.jQuery)window.jQuery(jt).on('change',sj);else jt.addEventListener('change',sj)}
   var ft=$('#form-tugas');if(ft)ft.addEventListener('submit',function(e){e.preventDefault();$('#hasil-tugas').innerHTML='<div class="lms-pill ok">Tugas berhasil dikumpulkan.</div>'});
   // Notifikasi
-  var nc=$$('.lms-notif-item.unread').length;
-  $$('.lms-notif-item').forEach(function(i){i.addEventListener('click',function(){i.classList.remove('unread');cn()})});
+  var tok=document.querySelector('meta[name="csrf-token"]');
+  var postJson=function(u,body){return fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-Requested-With':'XMLHttpRequest','X-CSRF-TOKEN':tok?tok.content:''},body:JSON.stringify(body||{})})};
+  $$('.lms-notif-item').forEach(function(i){i.addEventListener('click',function(){
+    if(i.classList.contains('unread')){
+      i.classList.remove('unread');cn();
+      if(i.dataset.url)postJson(i.dataset.url);
+    }
+  })});
   function cn(){var n=$$('.lms-notif-item.unread').length;$$('.notif-count').forEach(function(e){e.textContent=n;e.classList.toggle('lms-hide',!n)})}
-  var ma=$('#baca-semua');if(ma)ma.addEventListener('click',function(){$$('.lms-notif-item.unread').forEach(function(i){i.classList.remove('unread')});cn()});
+  var ma=$('#baca-semua');if(ma)ma.addEventListener('click',function(){
+    $$('.lms-notif-item.unread').forEach(function(i){i.classList.remove('unread')});cn();
+    if(ma.dataset.url)postJson(ma.dataset.url);
+  });
   // CBT
   var cbt=$('#cbt');if(!cbt)return;
-  var S=JSON.parse($('#cbt-data').textContent),cur=0,ans={},flag={},left=parseInt(cbt.getAttribute('data-menit'))*60,done=false;
+  var S=JSON.parse($('#cbt-data').textContent),cur=0,ans={},flag={},pelanggaran=[],submitUrl=cbt.getAttribute('data-submit-url'),left=parseInt(cbt.getAttribute('data-detik')||(parseInt(cbt.getAttribute('data-menit'))*60),10),done=false;
   var L=['A','B','C','D','E'];
   function pad(n){return n<10?'0'+n:n}
-  function nav(){$('#qnav').innerHTML=S.map(function(q,i){return '<button type="button" data-i="'+i+'" class="'+(ans[i]!=null?'answered ':'')+(flag[i]?'flag ':'')+(i===cur?'current':'')+'">'+(i+1)+'</button>'}).join('');
+  function qKey(q,i){return q.id!=null?q.id:i}
+  function nav(){$('#qnav').innerHTML=S.map(function(q,i){var k=qKey(q,i);return '<button type="button" data-i="'+i+'" class="'+(ans[k]!=null&&ans[k]!==''?'answered ':'')+(flag[k]?'flag ':'')+(i===cur?'current':'')+'">'+(i+1)+'</button>'}).join('');
     $$('#qnav button').forEach(function(b){b.onclick=function(){cur=+b.getAttribute('data-i');draw()}})}
-  function draw(){var q=S[cur];$('#q-no').textContent='Soal '+(cur+1)+' dari '+S.length;$('#q-text').textContent=q.q;
-    $('#q-opts').innerHTML=q.o.map(function(t,i){return '<div class="lms-opt'+(ans[cur]===i?' sel':'')+'" data-o="'+i+'"><b>'+L[i]+'.</b><span></span></div>'}).join('');
-    $$('#q-opts .lms-opt').forEach(function(el,i){el.querySelector('span').textContent=q.o[i];el.onclick=function(){ans[cur]=i;draw()}});
-    $('#btn-prev').disabled=cur===0;$('#btn-next').classList.toggle('lms-hide',cur===S.length-1);$('#btn-flag').textContent=flag[cur]?'Batal ragu-ragu':'Ragu-ragu';nav()}
+  function draw(){
+    if(!S.length)return;
+    var q=S[cur],k=qKey(q,cur);
+    $('#q-no').textContent='Soal '+(cur+1)+' dari '+S.length;$('#q-text').textContent=q.q;
+    if(q.type==='isian'||q.type==='esai'){
+      var val=ans[k]!=null?ans[k]:'';
+      $('#q-opts').innerHTML='<textarea id="q-essay" class="form-control" rows="'+(q.type==='esai'?5:2)+'" placeholder="Tulis jawaban kamu di sini..."></textarea>';
+      var ta=$('#q-essay');ta.value=val;
+      ta.addEventListener('input',function(){ans[k]=ta.value;nav()});
+    }else{
+      $('#q-opts').innerHTML=q.o.map(function(opt,idx){
+        var oVal=typeof opt==='object'?opt.i:idx;
+        var oLbl=typeof opt==='object'?opt.t:opt;
+        return '<div class="lms-opt'+(String(ans[k])===String(oVal)?' sel':'')+'" data-o="'+oVal+'"><b>'+L[idx]+'.</b><span></span></div>';
+      }).join('');
+      $$('#q-opts .lms-opt').forEach(function(el,idx){
+        var opt=q.o[idx],oVal=typeof opt==='object'?opt.i:idx,oLbl=typeof opt==='object'?opt.t:opt;
+        el.querySelector('span').textContent=oLbl;
+        el.onclick=function(){ans[k]=oVal;draw()};
+      });
+    }
+    $('#btn-prev').disabled=cur===0;$('#btn-next').classList.toggle('lms-hide',cur===S.length-1);$('#btn-flag').textContent=flag[k]?'Batal ragu-ragu':'Ragu-ragu';nav();
+  }
   function tick(){if(done)return;$('#timer').textContent=pad(Math.floor(left/60))+':'+pad(left%60);if(left<=0){finish();return}left--;setTimeout(tick,1000)}
-  function finish(){done=true;var b=0;S.forEach(function(q,i){if(ans[i]===q.k)b++});var n=Math.round(b/S.length*100);
+  function renderResult(n,benar,total,review){
     $('#cbt-area').classList.add('lms-hide');var r=$('#cbt-result');r.classList.remove('lms-hide');
-    $('#r-nilai').textContent=n;$('#r-detail').textContent=b+' benar, '+(S.length-b)+' salah/kosong dari '+S.length+' soal';
-    $('#r-review').innerHTML=S.map(function(q,i){return '<div class="mb-4"><h5>'+(i+1)+'. <span class="t"></span></h5>'+q.o.map(function(t,j){return '<div class="lms-opt '+(j===q.k?'right':(ans[i]===j?'wrong':''))+'"><b>'+L[j]+'.</b><span class="t"></span></div>'}).join('')+'</div>'}).join('');
-    var ts=$$('#r-review .t'),x=0;S.forEach(function(q){ts[x++].textContent=q.q;q.o.forEach(function(t){ts[x++].textContent=t})})}
+    $('#r-nilai').textContent=n;$('#r-detail').textContent=benar+' benar dari '+total+' soal';
+    $('#r-review').innerHTML=review.map(function(q,i){
+      if(q.type==='isian'||q.type==='esai'){
+        return '<div class="mb-4"><h5>'+(i+1)+'. <span class="t"></span></h5><p class="mb-0">Jawaban: <b class="ans-t"></b></p></div>';
+      }
+      return '<div class="mb-4"><h5>'+(i+1)+'. <span class="t"></span></h5>'+q.o.map(function(t,j){
+        var isRight=String(j)===String(q.k),isWrong=!isRight&&String(q.ans)===String(j);
+        return '<div class="lms-opt '+(isRight?'right':(isWrong?'wrong':''))+'"><b>'+L[j]+'.</b><span class="t"></span></div>';
+      }).join('')+'</div>';
+    }).join('');
+    var ts=$$('#r-review .t'),x=0;
+    review.forEach(function(q){
+      if(ts[x])ts[x++].textContent=q.q;
+      if(q.type!=='isian'&&q.type!=='esai')q.o.forEach(function(t){if(ts[x])ts[x++].textContent=typeof t==='object'?t.t:t});
+    });
+    var ansNodes=$$('#r-review .ans-t'),ax=0;
+    review.forEach(function(q){if(q.type==='isian'||q.type==='esai'){if(ansNodes[ax])ansNodes[ax++].textContent=q.ans||'(kosong)'}});
+  }
+  function finish(){
+    if(done)return;done=true;
+    if(submitUrl){
+      $('#btn-finish').disabled=true;
+      postJson(submitUrl,{jawaban:ans,ragu:flag,pelanggaran:pelanggaran})
+        .then(function(r){return r.json()})
+        .then(function(d){renderResult(d.nilai,d.benar,d.total,d.review||[])})
+        .catch(function(){done=false;$('#btn-finish').disabled=false;LMS.toast({type:'error',title:'Gagal',message:'Gagal mengirim jawaban. Coba lagi.'})});
+      return;
+    }
+    var b=0;S.forEach(function(q,i){if(ans[i]===q.k)b++});var n=Math.round(b/S.length*100);
+    renderResult(n,b,S.length,S.map(function(q,i){return {q:q.q,o:q.o,k:q.k,ans:ans[i]}}));
+  }
+  if(cbt.getAttribute('data-tab')==='1'){
+    document.addEventListener('visibilitychange',function(){if(document.hidden&&!done){pelanggaran.push({jenis:'pindah_tab'});LMS.toast({type:'warning',title:'Peringatan',message:'Terdeteksi berpindah tab/jendela!'})}});
+  }
+  if(cbt.getAttribute('data-blokir-salin')==='1'){
+    ['copy','cut','paste'].forEach(function(ev){document.addEventListener(ev,function(e){if(!done){e.preventDefault();pelanggaran.push({jenis:'salin_tempel'})}})});
+  }
   $('#btn-prev').onclick=function(){cur--;draw()};$('#btn-next').onclick=function(){cur++;draw()};
-  $('#btn-flag').onclick=function(){flag[cur]=!flag[cur];draw()};
-  $('#btn-finish').onclick=function(){var k=S.length-Object.keys(ans).length;if(k===0||confirm(k+' soal belum dijawab. Tetap kumpulkan?'))finish()};
+  $('#btn-flag').onclick=function(){var k=qKey(S[cur],cur);flag[k]=!flag[k];draw()};
+  $('#btn-finish').onclick=function(){var terjawab=S.filter(function(q,i){var k=qKey(q,i);return ans[k]!=null&&ans[k]!==''}).length;var k=S.length-terjawab;if(k===0||confirm(k+' soal belum dijawab. Tetap kumpulkan?'))finish()};
   draw();tick();
 })();

@@ -20,12 +20,37 @@ class PengampuKelas extends Model
         return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
     }
 
+    public function mapel()
+    {
+        return $this->belongsTo(MataPelajaran::class, 'mata_pelajaran_id');
+    }
+
     public function kelas()
     {
         return $this->belongsTo(Kelas::class, 'kelas_id');
     }
 
+    public function rombel()
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
+    public function getRombelIdAttribute()
+    {
+        return $this->kelas_id;
+    }
+
+    public function getMapelIdAttribute()
+    {
+        return $this->mata_pelajaran_id;
+    }
+
     public function jadwalPelajarans()
+    {
+        return $this->hasMany(JadwalPelajaran::class, 'pengampu_kelas_id');
+    }
+
+    public function jadwal()
     {
         return $this->hasMany(JadwalPelajaran::class, 'pengampu_kelas_id');
     }

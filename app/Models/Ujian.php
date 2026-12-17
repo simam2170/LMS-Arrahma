@@ -8,9 +8,9 @@ class Ujian extends Model
 {
     protected $table = 'ujians';
 
-    protected $fillable = ['pengampu_kelas_id', 'nama', 'jenis', 'mulai_pada', 'selesai_pada', 'durasi_menit', 'acak_soal', 'acak_jawaban', 'wajib_fullscreen', 'deteksi_pindah_tab', 'blokir_salin', 'status'];
+    protected $fillable = ['pengampu_kelas_id', 'nama', 'jenis', 'mulai_pada', 'selesai_pada', 'durasi_menit', 'acak_soal', 'acak_jawaban', 'wajib_fullscreen', 'deteksi_pindah_tab', 'blokir_salin', 'kunci_otomatis', 'status'];
 
-    protected $casts = ['mulai_pada' => 'datetime', 'selesai_pada' => 'datetime', 'acak_soal' => 'boolean', 'acak_jawaban' => 'boolean', 'wajib_fullscreen' => 'boolean', 'deteksi_pindah_tab' => 'boolean', 'blokir_salin' => 'boolean'];
+    protected $casts = ['mulai_pada' => 'datetime', 'selesai_pada' => 'datetime', 'acak_soal' => 'boolean', 'acak_jawaban' => 'boolean', 'wajib_fullscreen' => 'boolean', 'deteksi_pindah_tab' => 'boolean', 'blokir_salin' => 'boolean', 'kunci_otomatis' => 'boolean'];
 
     public function pengampuKelas()
     {

@@ -8,7 +8,7 @@ class MataPelajaran extends Model
 {
     protected $table = 'mata_pelajarans';
 
-    protected $fillable = ['kode', 'nama', 'kktp'];
+    protected $fillable = ['kode', 'nama', 'kelompok', 'fase', 'kktp'];
 
     public function pengampuKelas()
     {

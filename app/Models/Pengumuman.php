@@ -8,9 +8,18 @@ class Pengumuman extends Model
 {
     protected $table = 'pengumumans';
 
-    protected $fillable = ['judul', 'isi', 'dibuat_oleh', 'kelas_id'];
+    protected $fillable = ['judul', 'kategori', 'isi', 'status', 'tanggal_terbit', 'dibuat_oleh', 'kelas_id'];
+
+    protected $casts = [
+        'tanggal_terbit' => 'datetime',
+    ];
 
     public function dibuatOleh()
+    {
+        return $this->belongsTo(User::class, 'dibuat_oleh');
+    }
+
+    public function penulis()
     {
         return $this->belongsTo(User::class, 'dibuat_oleh');
     }
