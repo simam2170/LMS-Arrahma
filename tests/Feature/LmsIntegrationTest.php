@@ -435,10 +435,25 @@ class LmsIntegrationTest extends TestCase
         ]);
 
         $this->actingAs($siswaUser, 'siswa');
+        $this->get(route('siswa.pembayaran'))
+            ->assertOk()
+            ->assertSee('Bayar Sekarang')
+            ->assertDontSee('Unggah bukti pembayaran')
+            ->assertDontSee('Unggah Bukti Bayar');
+
+        $this->post(route('siswa.pembayaran.bukti', $tagihan), [
+            'bukti' => UploadedFile::fake()->create('struk-awal.png', 40, 'image/png'),
+        ])->assertRedirect()->assertSessionHasErrors('pembayaran');
+
         $this->post(route('siswa.pembayaran.bayar', $tagihan), [
             'metode' => 'va',
             'bank'   => 'bca',
         ])->assertRedirect()->assertSessionHas('success');
+
+        $this->get(route('siswa.pembayaran'))
+            ->assertOk()
+            ->assertSee('1234567890123')
+            ->assertSee('Unggah bukti pembayaran');
 
         $tagihan->refresh();
         $pembayaran = Pembayaran::where('tagihan_id', $tagihan->id)->latest()->firstOrFail();

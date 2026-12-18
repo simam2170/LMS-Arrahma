@@ -21,7 +21,10 @@ $metodeLabel=['va'=>'Virtual Account','qris'=>'QRIS','manual'=>'Transfer Manual'
   </div>
   <div class="lms-tabs">@foreach(['all'=>'Semua','belum_dibayar'=>'Belum Dibayar','lunas'=>'Lunas'] as $k=>$l)<button type="button" data-filter="{{ $k }}" class="{{ $loop->first?'active':'' }}">{{ $l }}</button>@endforeach</div>
   <div class="row g-4 mb-5">@forelse($tagihans as $t)
-    @php $pb = $t->pembayaranTerbaru; @endphp
+    @php
+      $pb = $t->pembayaranTerbaru;
+      $sudahGenerate = $pb && $pb->status !== 'ditolak' && ($pb->va_number || ($pb->metode === 'qris' && $pb->qrUrl()));
+    @endphp
     <div class="col-lg-6" data-status="{{ $t->status }}"><div class="lms-card">
       <div class="d-flex justify-content-between gap-2"><h4>{{ $t->judul }}</h4><span class="lms-pill {{ $st[$t->status][1] ?? 'info' }}">{{ $st[$t->status][0] ?? $t->status_label }}</span></div>
       <p class="mb-1"><i class="fa-solid fa-tag me-1"></i>{{ strtoupper($t->jenis) }} &nbsp; <i class="fa-regular fa-calendar me-1"></i>Jatuh tempo {{ $t->jatuh_tempo->format('d M Y') }}</p>
@@ -48,17 +51,18 @@ $metodeLabel=['va'=>'Virtual Account','qris'=>'QRIS','manual'=>'Transfer Manual'
 
         <div class="d-flex flex-wrap gap-2 mt-3">
           <button type="button" class="theme-btn btn-bayar" data-url="{{ route('siswa.pembayaran.bayar', $t) }}" data-judul="{{ $t->judul }}" data-nominal="{{ $rp($t->nominal) }}" data-bs-toggle="modal" data-bs-target="#modalBayar">Bayar Sekarang <i class="fa-solid fa-arrow-right"></i></button>
-          <button type="button" class="lms-btn-sm" data-bs-toggle="collapse" data-bs-target="#bukti-{{ $t->id }}">Unggah Bukti Bayar</button>
         </div>
 
-        <div class="collapse {{ ($pb && $pb->status !== 'ditolak' && ($pb->va_number || $pb->qrUrl())) ? 'show' : '' }} mt-3" id="bukti-{{ $t->id }}">
-          <form method="POST" action="{{ route('siswa.pembayaran.bukti', $t) }}" enctype="multipart/form-data" class="lms-form">
-            @csrf
-            <label>Unggah bukti pembayaran (JPG/PNG/PDF, maks 5 MB)</label>
-            <input type="file" name="bukti" class="form-control mb-2" accept="image/*,.pdf" required>
-            <button type="submit" class="theme-btn">Kirim Bukti &amp; Selesaikan <i class="fa-solid fa-upload"></i></button>
-          </form>
-        </div>
+        @if($sudahGenerate)
+          <div class="mt-3" id="bukti-{{ $t->id }}">
+            <form method="POST" action="{{ route('siswa.pembayaran.bukti', $t) }}" enctype="multipart/form-data" class="lms-form">
+              @csrf
+              <label>Unggah bukti pembayaran (JPG/PNG/PDF, maks 5 MB)</label>
+              <input type="file" name="bukti" class="form-control mb-2" accept="image/*,.pdf" required>
+              <button type="submit" class="theme-btn">Kirim Bukti &amp; Selesaikan <i class="fa-solid fa-upload"></i></button>
+            </form>
+          </div>
+        @endif
       @endif
     </div></div>@empty<div class="col-12"><div class="lms-card text-center">Belum ada tagihan.</div></div>@endforelse</div>
   <div class="lms-card"><h3>Riwayat Pembayaran</h3><div class="lms-wrap"><table class="lms-table">
@@ -84,11 +88,6 @@ $metodeLabel=['va'=>'Virtual Account','qris'=>'QRIS','manual'=>'Transfer Manual'
     </div>
     <div data-metode="qris" class="mt-3 lms-hide">
       <small>Kode QRIS akan dibuat otomatis setelah Anda menekan Konfirmasi Pembayaran.</small>
-    </div>
-    <div class="mt-3">
-      <label>Unggah Bukti Bayar <small class="text-muted">(opsional sekarang, bisa diunggah setelah bayar)</small></label>
-      <input type="file" name="bukti" class="form-control" accept="image/*,.pdf" data-preview="#prev-bukti">
-      <img id="prev-bukti" class="lms-hide mt-2 rounded" style="max-height:140px" alt="Pratinjau bukti">
     </div>
   </div>
   <div class="modal-footer"><button type="submit" class="theme-btn">Konfirmasi Pembayaran <i class="fa-solid fa-check"></i></button></div>

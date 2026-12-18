@@ -165,6 +165,11 @@ class PembayaranController extends Controller
             return back()->withErrors(['pembayaran' => 'Tagihan ini sudah berstatus Lunas.']);
         }
 
+        $pembayaranAktif = $tagihan->pembayaranTerbaru;
+        if (! $pembayaranAktif || $pembayaranAktif->status === 'ditolak' || (! $pembayaranAktif->va_number && ! $pembayaranAktif->qrUrl())) {
+            return back()->withErrors(['pembayaran' => 'Silakan klik Bayar Sekarang untuk membuat Virtual Account atau QRIS terlebih dahulu.']);
+        }
+
         $request->validate([
             'bukti' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ], [

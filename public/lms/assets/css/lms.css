@@ -1,6 +1,29 @@
 /* Tambahan LMS MA Ar-Rahma – memakai variabel warna template (main.css tidak diubah) */
-.lms-logo{font-size:26px;font-weight:700;color:var(--header);letter-spacing:-.5px;line-height:1}
+.lms-logo{font-size:22px;font-weight:700;color:var(--header);letter-spacing:-.5px;line-height:1;white-space:nowrap;display:inline-block}
 .lms-logo b{color:var(--theme)}.lms-logo-white{color:#fff}
+.header-1 .container-fluid{padding:0 28px}
+.header-1 .header-main{gap:16px}
+.header-1 .header-left{gap:clamp(18px,2.2vw,44px);min-width:0}
+.header-1 .logo{flex:0 0 auto}
+.header-1 .main-menu ul{display:flex;align-items:center;flex-wrap:nowrap;gap:18px}
+.header-1 .main-menu ul li{margin-inline-end:0;white-space:nowrap;flex-shrink:0}
+.header-1 .main-menu ul li a{font-size:14px;padding:16px 0;white-space:nowrap}
+.header-1 .header-right{flex:0 0 auto}
+.header-1 .header-right .header-call-item{gap:14px}
+@media(min-width:1200px){
+  .header-1 .header-right .header-call-item .theme-btn{display:inline-flex;align-items:center;padding:4px 4px 4px 16px;font-size:13.5px;white-space:nowrap}
+  .header-1 .header-right .header-call-item .theme-btn i{width:38px;height:38px;line-height:38px;margin-left:12px}
+}
+@media(min-width:1200px) and (max-width:1360px){
+  .header-1 .main-menu ul{gap:13px}
+  .header-1 .main-menu ul li a{font-size:13px}
+}
+@media(min-width:1440px){
+  .lms-logo{font-size:24px}
+  .header-1 .main-menu ul{gap:24px}
+  .header-1 .main-menu ul li a{font-size:15px}
+}
+@media(max-width:575px){.header-1 .container-fluid{padding:0 15px}}
 .lms-notif{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:6px;border-radius:9px;background:var(--theme);color:#fff;font-size:11px;text-align:center;vertical-align:middle}
 .lms-card{background:#fff;border:1px solid var(--border-2);border-radius:14px;padding:26px;box-shadow:var(--box-shadow);height:100%}
 .lms-card h3,.lms-card h4{color:var(--header);margin-bottom:16px}
