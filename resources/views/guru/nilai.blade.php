@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Buku Nilai & Rekap Rapor')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -12,7 +12,7 @@
       <label>Kelas &amp; Mata Pelajaran</label>
       <select name="pengampu_id" onchange="this.form.submit()">
         @foreach($pengampuList as $p)
-          <option value="{{ $p->id }}" @selected($aktif->id === $p->id)>{{ $p->kelas->nama }} – {{ $p->mataPelajaran->nama }}</option>
+          <option value="{{ $p->id }}" @selected($aktif->id === $p->id)>{{ $p->kelas->nama }} â€“ {{ $p->mataPelajaran->nama }}</option>
         @endforeach
       </select>
     </form>
@@ -33,7 +33,7 @@
 
     <div class="lms-card">
       <div class="d-flex flex-wrap justify-content-between gap-2">
-        <h3>Rekap {{ $aktif->kelas->nama }} – {{ $aktif->mataPelajaran->nama }}</h3>
+        <h3>Rekap {{ $aktif->kelas->nama }} â€“ {{ $aktif->mataPelajaran->nama }}</h3>
         <a href="{{ route('guru.nilai.ekspor', $aktif) }}" id="btn-ekspor" class="theme-btn">Ekspor e-Rapor (CSV) <i class="fa-solid fa-download"></i></a>
       </div>
       <div class="lms-wrap"><table class="lms-table" id="tbl-nilai"><thead><tr><th>NISN</th><th>Nama</th><th>Formatif</th><th>Sumatif</th><th>Tugas</th><th>Kehadiran</th><th>Nilai Akhir</th><th>Tindak Lanjut</th></tr></thead><tbody>

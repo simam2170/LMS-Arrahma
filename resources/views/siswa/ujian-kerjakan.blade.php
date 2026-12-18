@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title', $ujian->nama)
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container" id="cbt"
@@ -22,7 +22,7 @@
     <div class="col-lg-4"><div class="lms-card">
       <p class="mb-0">Sisa waktu</p><div class="lms-timer mb-3" id="timer">00:00</div>
       <h4>Navigasi Soal</h4><div class="lms-qnav" id="qnav"></div>
-      <p class="small mt-3 mb-4">Biru = dijawab · Oranye = ragu-ragu</p>
+      <p class="small mt-3 mb-4">Biru = dijawab Â· Oranye = ragu-ragu</p>
       <button type="button" id="btn-finish" class="theme-btn w-100 justify-content-center">Kumpulkan Jawaban</button>
     </div></div>
   </div>

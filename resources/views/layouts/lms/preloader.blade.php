@@ -1,4 +1,4 @@
-<!-- Preloader Start -->
+        <!-- Preloader Start -->
         <div id="preloader" class="preloader">
             <div class="animation-preloader">
                 <div class="spinner">                

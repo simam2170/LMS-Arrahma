@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer(['layouts.siswa', 'partials.menu-siswa', 'layouts.guru', 'layouts.header'], function ($view) {
+        View::composer(['layouts.siswa.app', 'layouts.guru.app'], function ($view) {
             $user = auth()->user();
             $tahunAktif = null;
             if (Schema::hasTable('tahun_ajarans')) {

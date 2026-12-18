@@ -7,7 +7,9 @@ use App\Models\Kelas;
 use App\Models\MataPelajaran;
 use App\Models\Notifikasi;
 use App\Models\PaketUjian;
+use App\Models\Pembayaran;
 use App\Models\PengampuKelas;
+use App\Models\SesiSpp;
 use App\Models\Siswa;
 use App\Models\Tagihan;
 use App\Models\TahunAjaran;
@@ -15,6 +17,7 @@ use App\Models\Ujian;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -211,14 +214,16 @@ class LmsIntegrationTest extends TestCase
         $this->post(route('admin.ujian.jadwal.token-semua', $paket))->assertRedirect();
         $this->get(route('admin.ujian.token', ['ujian_id' => $paket->id, 'rombel_id' => $rombelBaru->id]))->assertOk();
 
-        // Pengumuman
+        // Pengumuman (poster gambar tanpa wajib teks isi)
+        Storage::fake('public');
         $this->post(route('admin.pengumuman.store'), [
-            'judul'    => 'Libur Semester',
-            'kategori' => 'Akademik',
-            'isi'      => 'Libur semester dimulai tanggal 22 Desember.',
+            'judul'    => 'Poster PPDB 2027',
+            'kategori' => 'Kegiatan',
+            'gambar'   => UploadedFile::fake()->image('poster-ppdb.jpg', 800, 1000),
             'status'   => 'Terbit',
         ])->assertRedirect(route('admin.pengumuman.index'));
-        $this->assertDatabaseHas('pengumumans', ['judul' => 'Libur Semester', 'status' => 'Terbit']);
+        $this->assertDatabaseHas('pengumumans', ['judul' => 'Poster PPDB 2027', 'status' => 'Terbit']);
+        $this->get('/')->assertOk()->assertSee('Poster PPDB 2027');
     }
 
     public function test_guru_and_siswa_end_to_end_lms_flows(): void
@@ -323,13 +328,24 @@ class LmsIntegrationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('nilai', 100);
 
-        // Bayar tagihan
-        $tagihan = Tagihan::where('siswa_id', $siswaUser->siswa->id)->where('status', 'belum')->firstOrFail();
+        // Bayar tagihan via QRIS
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code'        => '201',
+                'transaction_id'     => 'tx-qris-001',
+                'payment_type'       => 'qris',
+                'transaction_status' => 'pending',
+                'actions'            => [
+                    ['name' => 'generate-qr-code', 'method' => 'GET', 'url' => 'https://api.sandbox.midtrans.com/v2/qris/qr-code'],
+                ],
+            ], 201),
+        ]);
+        $tagihan = Tagihan::where('siswa_id', $siswaUser->siswa->id)->where('status', Tagihan::STATUS_BELUM_DIBAYAR)->firstOrFail();
         $this->post(route('siswa.pembayaran.bayar', $tagihan), [
-            'metode' => 'manual',
-            'bukti'  => UploadedFile::fake()->create('bukti.jpg', 50, 'image/jpeg'),
+            'metode' => 'qris',
+            'bukti'  => UploadedFile::fake()->create('bukti-qris.jpg', 50, 'image/jpeg'),
         ])->assertRedirect();
-        $this->assertDatabaseHas('tagihans', ['id' => $tagihan->id, 'status' => 'menunggu']);
+        $this->assertDatabaseHas('tagihans', ['id' => $tagihan->id, 'status' => Tagihan::STATUS_LUNAS]);
 
         // Baca semua notifikasi
         $this->postJson(route('siswa.notifikasi.baca-semua'))->assertOk();
@@ -356,5 +372,136 @@ class LmsIntegrationTest extends TestCase
             'kktp'      => 75,
         ])->assertRedirect();
         $this->get(route('guru.nilai.ekspor', $pengampu))->assertOk();
+    }
+
+    public function test_admin_spp_session_midtrans_va_webhook_and_verification_flow(): void
+    {
+        Storage::fake('local');
+        config([
+            'services.midtrans.server_key'    => 'SB-Mid-server-TESTKEY',
+            'services.midtrans.client_key'    => 'SB-Mid-client-TESTKEY',
+            'services.midtrans.is_production' => false,
+            'services.midtrans.auto_lunas'    => false,
+        ]);
+
+        $admin     = User::where('role', 'admin')->firstOrFail();
+        $siswaUser = User::where('username', '0012345678')->firstOrFail();
+        $kelasIpa1 = Kelas::where('nama', 'XI IPA 1')->firstOrFail();
+        $tahun     = TahunAjaran::where('aktif', true)->firstOrFail();
+
+        // 1. Admin membuka sesi pembayaran SPP untuk XI IPA 1
+        $this->actingAs($admin, 'admin');
+        $this->get(route('admin.spp.index'))->assertOk();
+        $this->get(route('admin.spp.create'))->assertOk();
+
+        $this->post(route('admin.spp.store'), [
+            'judul'           => 'SPP Januari 2027',
+            'bulan'           => 1,
+            'tahun'           => 2027,
+            'tahun_ajaran_id' => $tahun->id,
+            'kelas_id'        => $kelasIpa1->id,
+            'nominal'         => 400000,
+            'jatuh_tempo'     => '2027-01-31',
+            'status'          => 'aktif',
+        ])->assertRedirect();
+
+        $sesi = SesiSpp::where('judul', 'SPP Januari 2027')->firstOrFail();
+        $tagihan = Tagihan::where('sesi_spp_id', $sesi->id)
+            ->where('siswa_id', $siswaUser->siswa->id)
+            ->firstOrFail();
+
+        $this->assertEquals(Tagihan::STATUS_BELUM_DIBAYAR, $tagihan->status);
+        $this->get(route('admin.spp.show', $sesi))->assertOk()->assertSee('Belum Dibayar');
+
+        // 2. Siswa membuat Midtrans Virtual Account BCA (tetap belum_dibayar sampai bayar/unggah bukti)
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/charge' => Http::response([
+                'status_code'        => '201',
+                'status_message'     => 'Success, Bank Transfer transaction is created',
+                'transaction_id'     => 'tx-midtrans-001',
+                'payment_type'       => 'bank_transfer',
+                'transaction_status' => 'pending',
+                'expiry_time'        => '2027-01-10 12:00:00',
+                'va_numbers'         => [
+                    ['bank' => 'bca', 'va_number' => '1234567890123'],
+                ],
+            ], 201),
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code'        => '200',
+                'transaction_id'     => 'tx-midtrans-001',
+                'payment_type'       => 'bank_transfer',
+                'transaction_status' => 'settlement',
+            ], 200),
+        ]);
+
+        $this->actingAs($siswaUser, 'siswa');
+        $this->post(route('siswa.pembayaran.bayar', $tagihan), [
+            'metode' => 'va',
+            'bank'   => 'bca',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $tagihan->refresh();
+        $pembayaran = Pembayaran::where('tagihan_id', $tagihan->id)->latest()->firstOrFail();
+        $this->assertEquals(Tagihan::STATUS_BELUM_DIBAYAR, $tagihan->status);
+        $this->assertEquals('1234567890123', $pembayaran->va_number);
+        $this->assertEquals('pending', $pembayaran->transaction_status);
+
+        // 3. Siswa unggah bukti bayar -> langsung menjadi Lunas
+        $this->post(route('siswa.pembayaran.bukti', $tagihan), [
+            'bukti' => UploadedFile::fake()->create('struk-bca.png', 40, 'image/png'),
+        ])->assertRedirect();
+        $this->assertEquals(Tagihan::STATUS_LUNAS, $tagihan->fresh()->status);
+
+        // 4. Admin melihat rekap sesi (tanpa keterangan Midtrans), dapat menolak -> belum_dibayar, dan webhook settlement -> Lunas
+        $this->actingAs($admin, 'admin');
+        $this->get(route('admin.spp.show', ['spp' => $sesi->id, 'status' => Tagihan::STATUS_LUNAS]))
+            ->assertOk()
+            ->assertSee('1234567890123')
+            ->assertDontSee('Midtrans:')
+            ->assertDontSee('Menunggu Verifikasi');
+
+        // Tolak -> kembali ke belum_dibayar
+        $this->post(route('admin.spp.verifikasi', $tagihan), [
+            'keputusan'     => 'tolak',
+            'catatan_admin' => 'Nominal transfer kurang.',
+        ])->assertRedirect();
+        $this->assertEquals(Tagihan::STATUS_BELUM_DIBAYAR, $tagihan->fresh()->status);
+
+        // Siswa buat VA lagi lalu webhook Midtrans settlement -> langsung Lunas
+        $this->actingAs($siswaUser, 'siswa');
+        $this->post(route('siswa.pembayaran.bayar', $tagihan), [
+            'metode' => 'va',
+            'bank'   => 'bca',
+        ])->assertRedirect();
+        $pembayaran2 = Pembayaran::where('tagihan_id', $tagihan->id)->latest()->firstOrFail();
+
+        $this->postJson(route('midtrans.notification'), [
+            'order_id'           => $pembayaran2->order_id,
+            'status_code'        => '200',
+            'gross_amount'       => '400000.00',
+            'signature_key'      => 'invalid-signature',
+            'transaction_status' => 'settlement',
+        ])->assertForbidden();
+
+        $validSig = hash('sha512', $pembayaran2->order_id . '200' . '400000.00' . 'SB-Mid-server-TESTKEY');
+        $this->postJson(route('midtrans.notification'), [
+            'order_id'           => $pembayaran2->order_id,
+            'status_code'        => '200',
+            'gross_amount'       => '400000.00',
+            'signature_key'      => $validSig,
+            'transaction_id'     => 'tx-midtrans-001',
+            'payment_type'       => 'bank_transfer',
+            'transaction_status' => 'settlement',
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        $this->assertEquals(Tagihan::STATUS_LUNAS, $tagihan->fresh()->status);
+
+        // 5. Halaman siswa berstatus Lunas dan tidak menampilkan fitur unduh kuitansi maupun Menunggu Verifikasi
+        $this->actingAs($siswaUser, 'siswa');
+        $this->get(route('siswa.pembayaran'))
+            ->assertOk()
+            ->assertSee('Lunas')
+            ->assertDontSee('Menunggu Verifikasi')
+            ->assertDontSee('Unduh kuitansi');
     }
 }

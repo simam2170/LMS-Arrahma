@@ -10,10 +10,12 @@ use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController
 use App\Http\Controllers\Admin\PlottingGuruController as AdminPlottingGuruController;
 use App\Http\Controllers\Admin\RombelController as AdminRombelController;
 use App\Http\Controllers\Admin\SiswaController as AdminSiswaController;
+use App\Http\Controllers\Admin\SppController as AdminSppController;
 use App\Http\Controllers\Admin\TahunAjaranController as AdminTahunAjaranController;
 use App\Http\Controllers\Admin\UjianController as AdminUjianController;
 use App\Http\Controllers\Admin\WaliKelasController as AdminWaliKelasController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\KoreksiController as GuruKoreksiController;
 use App\Http\Controllers\Guru\MateriController as GuruMateriController;
@@ -29,18 +31,43 @@ use App\Http\Controllers\Siswa\PembayaranController as SiswaPembayaranController
 use App\Http\Controllers\Siswa\PresensiController as SiswaPresensiController;
 use App\Http\Controllers\Siswa\TugasController as SiswaTugasController;
 use App\Http\Controllers\Siswa\UjianController as SiswaUjianController;
+use App\Models\Guru;
+use App\Models\Kelas;
+use App\Models\MataPelajaran;
+use App\Models\Pengumuman;
+use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
-// ---- Beranda: arahkan sesuai status login dan peran ----
+// ---- Beranda: tampilkan halaman landing terlebih dahulu ----
 Route::get('/', function () {
-    foreach (['admin' => 'admin.dashboard', 'guru' => 'guru.dashboard', 'siswa' => 'siswa.dashboard'] as $guard => $route) {
-        if (auth($guard)->check()) {
-            return redirect()->route($route);
-        }
-    }
+    $tahunAktif = Schema::hasTable('tahun_ajarans')
+        ? TahunAjaran::where('aktif', true)->first()
+        : null;
 
-    return redirect()->route('login');
+    $labelTahunAjaran = $tahunAktif
+        ? "Tahun Ajaran {$tahunAktif->nama} · Semester {$tahunAktif->semester}"
+        : 'Tahun Ajaran 2026/2027 · Semester Ganjil';
+
+    $stats = [
+        'siswa'  => Siswa::count(),
+        'guru'   => Guru::count(),
+        'rombel' => Kelas::count(),
+        'mapel'  => MataPelajaran::count(),
+    ];
+
+    $pengumumans = Pengumuman::where('status', 'Terbit')
+        ->whereNull('kelas_id')
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('landing', compact('labelTahunAjaran', 'stats', 'pengumumans'));
 })->name('landing');
+
+// ---- Webhook Midtrans (tanpa auth, diverifikasi signature_key SHA-512) ----
+Route::post('midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');
 
 // ---- Login / logout ----
 Route::get('login', [AuthController::class, 'showLogin'])->name('login');
@@ -77,7 +104,8 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth:siswa', 'role:siswa'])
     // Pembayaran
     Route::get('pembayaran', [SiswaPembayaranController::class, 'index'])->name('pembayaran');
     Route::post('pembayaran/{tagihan}/bayar', [SiswaPembayaranController::class, 'bayar'])->name('pembayaran.bayar');
-    Route::get('pembayaran/{tagihan}/kuitansi', [SiswaPembayaranController::class, 'kuitansi'])->name('pembayaran.kuitansi');
+    Route::post('pembayaran/{tagihan}/cek-status', [SiswaPembayaranController::class, 'cekStatus'])->name('pembayaran.cek-status');
+    Route::post('pembayaran/{tagihan}/bukti', [SiswaPembayaranController::class, 'unggahBukti'])->name('pembayaran.bukti');
 
     // Notifikasi
     Route::get('notifikasi', [SiswaNotifikasiController::class, 'index'])->name('notifikasi');
@@ -170,4 +198,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:admin', 'role:admin'])
     // Pengumuman
     Route::patch('pengumuman/{pengumuman}/terbit', [AdminPengumumanController::class, 'terbit'])->name('pengumuman.terbit');
     Route::resource('pengumuman', AdminPengumumanController::class)->except(['show']);
+
+    // Pembayaran SPP (Sesi & Verifikasi Admin)
+    Route::patch('spp/{spp}/toggle-status', [AdminSppController::class, 'toggleStatus'])->name('spp.toggle-status');
+    Route::post('spp/verifikasi/{tagihan}', [AdminSppController::class, 'verifikasi'])->name('spp.verifikasi');
+    Route::get('spp/bukti/{pembayaran}', [AdminSppController::class, 'bukti'])->name('spp.bukti');
+    Route::resource('spp', AdminSppController::class);
 });

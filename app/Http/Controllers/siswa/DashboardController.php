@@ -95,7 +95,7 @@ class DashboardController extends Controller
             ->get()
             ->map(fn ($p) => [
                 $p->judul,
-                \Illuminate\Support\Str::limit(strip_tags($p->isi), 120),
+                $p->isi ? \Illuminate\Support\Str::limit(strip_tags((string) $p->isi), 120) : ($p->gambar ? 'Lihat poster pengumuman di halaman utama.' : '-'),
                 ($p->tanggal_terbit ?? $p->created_at)->diffForHumans(),
             ])->all();
 

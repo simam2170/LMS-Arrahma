@@ -10,7 +10,7 @@
     <div class="hk-pg-body">
         <div class="card card-border">
             <div class="card-body">
-                <form method="POST" action="{{ route('admin.pengumuman.store') }}">
+                <form method="POST" action="{{ route('admin.pengumuman.store') }}" enctype="multipart/form-data">
                     @csrf
                     @include('admin.pengumuman._form')
                 </form>

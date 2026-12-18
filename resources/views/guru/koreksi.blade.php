@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Koreksi Otomatis & Manual')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -14,14 +14,14 @@
         <select name="ujian_id" onchange="this.form.submit()">
           @foreach($daftarUjian as $du)
             <option value="{{ $du->id }}" @selected($ujian && $ujian->id === $du->id)>
-              {{ $du->nama }} · {{ $du->pengampuKelas->kelas->nama ?? '-' }}
+              {{ $du->nama }} Â· {{ $du->pengampuKelas->kelas->nama ?? '-' }}
             </option>
           @endforeach
         </select>
       </form>
 
       <div class="d-flex flex-wrap justify-content-between gap-2">
-        <h3>{{ $ujian->nama }} · {{ $ujian->pengampuKelas->kelas->nama ?? '-' }}</h3>
+        <h3>{{ $ujian->nama }} Â· {{ $ujian->pengampuKelas->kelas->nama ?? '-' }}</h3>
         <span class="lms-pill info">Objektif dinilai otomatis (maks {{ $maksObjektif }})</span>
       </div>
       <p>Isi skor esai sesuai bobot tiap soal. Gunakan <b>Tab</b> untuk pindah kolom dengan cepat; total dihitung otomatis.</p>

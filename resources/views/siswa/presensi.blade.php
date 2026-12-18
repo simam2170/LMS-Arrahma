@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Presensi')
 @section('content')
 @php
@@ -13,7 +13,7 @@
     <h3>Presensi Mandiri</h3>
     @if($sesiAktif)
       <div class="lms-item">
-        <div><h5>{{ $sesiAktif->guru->nama ?? 'Guru Kelas' }} · Pertemuan {{ $sesiAktif->pertemuan }}</h5><small>{{ $sesiAktif->mulai_pada->format('H.i') }}–{{ $sesiAktif->berakhir_pada->format('H.i') }}</small></div>
+        <div><h5>{{ $sesiAktif->guru->nama ?? 'Guru Kelas' }} Â· Pertemuan {{ $sesiAktif->pertemuan }}</h5><small>{{ $sesiAktif->mulai_pada->format('H.i') }}â€“{{ $sesiAktif->berakhir_pada->format('H.i') }}</small></div>
         <span class="lms-pill ok">Sesi dibuka</span>
       </div>
     @else
@@ -48,7 +48,7 @@
     @forelse($riwayat as $r)
       <tr>
         <td>{{ ($r->waktu_absen ?? $r->sesiPresensi?->mulai_pada ?? $r->created_at)->format('d M Y') }}</td>
-        <td>Pertemuan {{ $r->sesiPresensi?->pertemuan ?? '-' }} · {{ $r->sesiPresensi?->guru?->nama ?? '-' }}</td>
+        <td>Pertemuan {{ $r->sesiPresensi?->pertemuan ?? '-' }} Â· {{ $r->sesiPresensi?->guru?->nama ?? '-' }}</td>
         <td><span class="lms-pill {{ $pill[$r->status] ?? 'info' }}">{{ ucfirst($r->status) }}</span></td>
       </tr>
     @empty

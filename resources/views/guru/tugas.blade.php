@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Pembuatan & Penilaian Tugas')
 @section('content')
 @php
@@ -20,7 +20,7 @@
             <select name="pengampu_kelas_id">
               <option value="">Pilih kelas</option>
               @foreach($pengampu as $p)
-                <option value="{{ $p->id }}" @selected(old('pengampu_kelas_id') == $p->id)>{{ $p->kelas->nama }} · {{ $p->mataPelajaran->nama }}</option>
+                <option value="{{ $p->id }}" @selected(old('pengampu_kelas_id') == $p->id)>{{ $p->kelas->nama }} Â· {{ $p->mataPelajaran->nama }}</option>
               @endforeach
             </select>
           </div>
@@ -71,7 +71,7 @@
               @csrf @method('PUT')
               <div class="col-12"><input class="form-control" name="judul" value="{{ $t->judul }}" required></div>
               <div class="col-md-7"><select class="form-select" name="pengampu_kelas_id">
-                @foreach($pengampu as $p)<option value="{{ $p->id }}" @selected($t->pengampu_kelas_id == $p->id)>{{ $p->kelas->nama }} · {{ $p->mataPelajaran->nama }}</option>@endforeach
+                @foreach($pengampu as $p)<option value="{{ $p->id }}" @selected($t->pengampu_kelas_id == $p->id)>{{ $p->kelas->nama }} Â· {{ $p->mataPelajaran->nama }}</option>@endforeach
               </select></div>
               <div class="col-md-5"><select class="form-select" name="jenis">
                 @foreach($jenisTugas as $v => $l)<option value="{{ $v }}" @selected($t->jenis === $v)>{{ $l }}</option>@endforeach

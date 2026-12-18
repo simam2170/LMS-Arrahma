@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Ujian & Kuis (CBT)')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -11,7 +11,7 @@
       $p = $percobaans->get($u->id);
       if ($p && $p->status === 'selesai') {
           $st = 'selesai';
-          $pill = ['Selesai · Nilai ' . ($p->nilai ?? 0), 'info'];
+          $pill = ['Selesai Â· Nilai ' . ($p->nilai ?? 0), 'info'];
       } elseif ($u->mulai_pada->isFuture()) {
           $st = 'segera';
           $pill = ['Belum dimulai', 'warn'];

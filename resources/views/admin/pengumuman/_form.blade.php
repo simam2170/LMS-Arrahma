@@ -22,8 +22,26 @@
 <div class="row gx-3">
     <div class="col-sm-12">
         <div class="form-group">
-            <label class="form-label">Isi Pengumuman</label>
-            <textarea class="form-control @error('isi') is-invalid @enderror" rows="8" name="isi" placeholder="Tulis isi pengumuman di sini">{{ old('isi', $pengumuman->isi ?? '') }}</textarea>
+            <label class="form-label">Poster / Gambar Pengumuman <small class="text-muted">(JPG, PNG, WEBP, maks. 5 MB)</small></label>
+            <input class="form-control @error('gambar') is-invalid @enderror" type="file" name="gambar" accept="image/*" />
+            @error('gambar')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            @if (!empty($pengumuman?->gambar))
+                <div class="mt-2">
+                    <img src="{{ asset('storage/' . $pengumuman->gambar) }}" alt="{{ $pengumuman->judul }}" class="img-thumbnail" style="max-height: 180px;">
+                    <div class="form-check mt-2">
+                        <input type="checkbox" class="form-check-input" id="hapus_gambar" name="hapus_gambar" value="1">
+                        <label class="form-check-label text-danger" for="hapus_gambar">Hapus poster saat ini</label>
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+<div class="row gx-3">
+    <div class="col-sm-12">
+        <div class="form-group">
+            <label class="form-label">Isi / Keterangan <small class="text-muted">(opsional jika memakai poster)</small></label>
+            <textarea class="form-control @error('isi') is-invalid @enderror" rows="5" name="isi" placeholder="Tulis keterangan singkat pengumuman (opsional)">{{ old('isi', $pengumuman->isi ?? '') }}</textarea>
             @error('isi')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     </div>

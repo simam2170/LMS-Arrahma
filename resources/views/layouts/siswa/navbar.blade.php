@@ -1,17 +1,11 @@
-<!-- Header-Top-Section Start -->
+        <!-- Header-Top-Section Start -->
         <div class="header-top-section"><div class="container-fluid"><div class="header-top-wrapper">
             <div class="header-left"><ul class="list">
-            @if($role === 'guru')
-                <li class="style-2"><span>Portal Guru</span><i class="fa-solid fa-chalkboard-user"></i><a href="{{ route('guru.dashboard') }}">{{ $guru['nama'] ?? 'Rina Wulandari, S.Pd' }}</a></li>
-                <li><i class="fa-solid fa-user-tie"></i> Wali Kelas {{ $guru['wali'] ?? 'XI IPA 1' }}</li>
-                <li><i class="fa-solid fa-id-card"></i> NIP {{ $guru['nip'] ?? '199001012015032001' }}</li>
-            @else
                 <li class="style-2"><span>Portal Siswa</span><i class="fa-solid fa-graduation-cap"></i><a href="{{ route('siswa.dashboard') }}">{{ $siswa['nama'] ?? 'Ahmad Fauzi' }}</a></li>
                 <li><i class="fa-solid fa-users"></i> Kelas {{ $siswa['kelas'] ?? 'XI IPA 1' }}</li>
                 <li><i class="fa-solid fa-id-card"></i> NISN {{ $siswa['nisn'] ?? '0012345678' }}</li>
-            @endif
             </ul></div>
-            <div class="header-right"><div class="social-item"><span class="text-white small">Tahun Ajaran 2026/2027 · Semester Ganjil</span></div></div>
+            <div class="header-right"><div class="social-item"><span class="text-white small">{{ $labelTahunAjaran ?? 'Tahun Ajaran 2026/2027 · Semester Ganjil' }}</span></div></div>
         </div></div></div>
 
         <!-- Offcanvas Area Start -->
@@ -65,12 +59,7 @@
                             </div>
                             <div class="mean__menu-wrapper">
                                 <div class="main-menu">
-                                    <nav id="mobile-menu"><ul>
-@foreach($menu as $m)
-<li class="{{ request()->routeIs($role.'.'.$m[0].'*') ? 'active' : '' }}"><a href="{{ route($role.'.'.$m[0]) }}">{{ $m[1] }}@if($m[0] === 'notifikasi')<span class="lms-notif notif-count">4</span>@endif</a></li>
-@endforeach
-</ul>
-</nav>
+@include('layouts.siswa.menu')
                                 </div>
                             </div> 
                         </div>
@@ -79,7 +68,12 @@
                                 <a href="#" class="main-header__search search-toggler">
                                 <i class="fa-regular fa-magnifying-glass"></i>
                             </a>
-                                <a href="{{ route('login') }}" class="theme-btn">Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="theme-btn border-0">
+                                        Keluar <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                    </button>
+                                </form>
                                 <div class="header__hamburger my-auto">
                                 <div class="sidebar__toggle">
                                     <i class="fa-solid fa-bars-staggered"></i>

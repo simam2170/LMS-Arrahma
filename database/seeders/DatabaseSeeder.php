@@ -12,6 +12,7 @@ use App\Models\Notifikasi;
 use App\Models\PengajuanIzin;
 use App\Models\PengampuKelas;
 use App\Models\Pengumuman;
+use App\Models\SesiSpp;
 use App\Models\Siswa;
 use App\Models\SoalUjian;
 use App\Models\Tagihan;
@@ -184,8 +185,30 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $ahmad = Siswa::where('nisn', '0012345678')->first();
-        Tagihan::create(['siswa_id' => $ahmad->id, 'judul' => 'SPP Desember 2026', 'jenis' => 'spp', 'nominal' => 350000, 'jatuh_tempo' => '2026-12-31', 'status' => 'belum']);
-        Tagihan::create(['siswa_id' => $ahmad->id, 'judul' => 'Kegiatan P5 Semester Ganjil', 'jenis' => 'kegiatan', 'nominal' => 150000, 'jatuh_tempo' => '2026-12-25', 'status' => 'belum']);
+        $sesiSpp = SesiSpp::create([
+            'judul'           => 'SPP Desember 2026',
+            'bulan'           => 12,
+            'tahun'           => 2026,
+            'tahun_ajaran_id' => $ta->id,
+            'kelas_id'        => null,
+            'nominal'         => 350000,
+            'jatuh_tempo'     => '2026-12-31',
+            'status'          => 'aktif',
+            'keterangan'      => 'Pembayaran SPP bulan Desember 2026 seluruh siswa.',
+            'dibuat_oleh'     => $admin->id,
+        ]);
+        foreach (Siswa::all() as $sw) {
+            Tagihan::create([
+                'siswa_id'    => $sw->id,
+                'sesi_spp_id' => $sesiSpp->id,
+                'judul'       => $sesiSpp->judul,
+                'jenis'       => 'spp',
+                'nominal'     => $sesiSpp->nominal,
+                'jatuh_tempo' => $sesiSpp->jatuh_tempo,
+                'status'      => Tagihan::STATUS_BELUM_DIBAYAR,
+            ]);
+        }
+        Tagihan::create(['siswa_id' => $ahmad->id, 'judul' => 'Kegiatan P5 Semester Ganjil', 'jenis' => 'kegiatan', 'nominal' => 150000, 'jatuh_tempo' => '2026-12-25', 'status' => Tagihan::STATUS_BELUM_DIBAYAR]);
 
         Notifikasi::create([
             'user_id' => $ahmad->user_id,

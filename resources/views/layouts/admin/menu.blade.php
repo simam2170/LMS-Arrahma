@@ -23,6 +23,9 @@
             ['Jadwal Ujian Terpusat', 'admin.ujian.index', 'admin.ujian.index', 'admin.ujian.create', 'admin.ujian.edit', 'admin.ujian.jadwal.*'],
             ['Kartu & Token Ujian', 'admin.ujian.token', 'admin.ujian.token'],
         ]],
+        ['judul' => 'Keuangan', 'ikon' => 'credit-card', 'id' => 'menu_keuangan', 'anak' => [
+            ['Sesi & Bayar SPP', 'admin.spp.index', 'admin.spp.*'],
+        ]],
     ];
 @endphp
 

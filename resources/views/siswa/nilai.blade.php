@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Transkrip Nilai & Rapor Sementara')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -13,10 +13,10 @@
     @forelse($nilai as $r)
       <tr>
         <td><b>{{ $r['mapel'] }}</b></td>
-        <td>{{ $r['tugas'] ?? '–' }}</td>
-        <td>{{ $r['uh'] ?? '–' }}</td>
-        <td>{{ $r['pts'] ?? '–' }}</td>
-        <td>{{ $r['pas'] ?? '–' }}</td>
+        <td>{{ $r['tugas'] ?? 'â€“' }}</td>
+        <td>{{ $r['uh'] ?? 'â€“' }}</td>
+        <td>{{ $r['pts'] ?? 'â€“' }}</td>
+        <td>{{ $r['pas'] ?? 'â€“' }}</td>
         <td><b>{{ $r['akhir'] }}</b></td>
         <td>{{ $r['kktp'] }}</td>
         <td><span class="lms-pill {{ $r['akhir']>=$r['kktp']?'ok':'bad' }}">{{ $r['akhir']>=$r['kktp']?'Tuntas':'Belum tuntas' }}</span></td>
@@ -25,6 +25,6 @@
       <tr><td colspan="8" class="text-center">Belum ada data nilai.</td></tr>
     @endforelse
     </tbody></table></div>
-    <p class="small mt-3 mb-0">Nilai bersifat sementara dan diperbarui otomatis setiap guru menginput penilaian. Kolom "–" berarti belum dilaksanakan.</p></div>
+    <p class="small mt-3 mb-0">Nilai bersifat sementara dan diperbarui otomatis setiap guru menginput penilaian. Kolom "â€“" berarti belum dilaksanakan.</p></div>
 </div></section>
 @endsection

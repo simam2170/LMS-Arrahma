@@ -8,7 +8,7 @@ class Pengumuman extends Model
 {
     protected $table = 'pengumumans';
 
-    protected $fillable = ['judul', 'kategori', 'isi', 'status', 'tanggal_terbit', 'dibuat_oleh', 'kelas_id'];
+    protected $fillable = ['judul', 'kategori', 'isi', 'gambar', 'status', 'tanggal_terbit', 'dibuat_oleh', 'kelas_id'];
 
     protected $casts = [
         'tanggal_terbit' => 'datetime',

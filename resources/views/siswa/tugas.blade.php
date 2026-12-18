@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Tugas')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -11,7 +11,7 @@
       <div class="d-flex justify-content-between flex-wrap gap-2">
         <div>
           <h4 class="mb-1">{{ $t->judul }}</h4>
-          <small>{{ $t->pengampuKelas->mataPelajaran->nama }} · Tenggat {{ $t->tenggat->format('d/m/Y H:i') }}</small>
+          <small>{{ $t->pengampuKelas->mataPelajaran->nama }} Â· Tenggat {{ $t->tenggat->format('d/m/Y H:i') }}</small>
         </div>
         <div>
           @if($k && $k->status === 'dinilai')<span class="lms-pill ok">Nilai {{ $k->nilai }}</span>
@@ -29,8 +29,8 @@
       @if($k)
         <p class="mb-2">
           Terkirim {{ $k->dikumpulkan_pada->format('d/m/Y H:i') }} (versi {{ $k->versi }})
-          @if($k->berkas) · <a href="{{ route('siswa.tugas.berkas', $k) }}">Unduh berkas saya</a>@endif
-          @if($k->tautan) · <a href="{{ $k->tautan }}" target="_blank" rel="noopener noreferrer">Tautan saya</a>@endif
+          @if($k->berkas) Â· <a href="{{ route('siswa.tugas.berkas', $k) }}">Unduh berkas saya</a>@endif
+          @if($k->tautan) Â· <a href="{{ $k->tautan }}" target="_blank" rel="noopener noreferrer">Tautan saya</a>@endif
         </p>
         @if($k->umpan_balik)<div class="lms-note mb-2"><b>Umpan balik guru:</b> {{ $k->umpan_balik }}</div>@endif
       @endif

@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Dashboard')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -11,12 +11,12 @@
       <div class="nav lms-tabs">@foreach($jadwal as $h=>$j)<button type="button" class="nav-link {{ $h==$hariIni?'active':'' }}" data-bs-toggle="tab" data-bs-target="#h-{{ $loop->index }}">{{ $h }}</button>@endforeach</div>
       <div class="tab-content">@foreach($jadwal as $h=>$j)
         <div class="tab-pane fade {{ $h==$hariIni?'show active':'' }}" id="h-{{ $loop->index }}">
-          @forelse($j as $r)<div class="lms-item"><div><h5>{{ $r[1] }}</h5><small>{{ $r[2] }} · {{ $r[3] }}</small></div><span class="lms-pill info">{{ $r[0] }}</span></div>@empty<p class="mb-0 text-muted">Tidak ada jadwal hari {{ $h }}.</p>@endforelse
+          @forelse($j as $r)<div class="lms-item"><div><h5>{{ $r[1] }}</h5><small>{{ $r[2] }} Â· {{ $r[3] }}</small></div><span class="lms-pill info">{{ $r[0] }}</span></div>@empty<p class="mb-0 text-muted">Tidak ada jadwal hari {{ $h }}.</p>@endforelse
         </div>@endforeach</div>
     </div></div>
     <div class="col-lg-4"><div class="lms-card">
       <h3>Tugas Mendekati Tenggat</h3>
-      @forelse($todo as $t)<div class="lms-item"><div><h5>{{ $t[0] }}</h5><small>{{ $t[1] }} · {{ $t[2] }}</small></div><span class="lms-pill {{ $t[4] }}">{{ $t[3] }}</span></div>@empty<p class="mb-0 text-muted">Tidak ada tugas mendekati tenggat.</p>@endforelse
+      @forelse($todo as $t)<div class="lms-item"><div><h5>{{ $t[0] }}</h5><small>{{ $t[1] }} Â· {{ $t[2] }}</small></div><span class="lms-pill {{ $t[4] }}">{{ $t[3] }}</span></div>@empty<p class="mb-0 text-muted">Tidak ada tugas mendekati tenggat.</p>@endforelse
       <a href="{{ route('siswa.tugas') }}" class="theme-btn mt-3">Semua Tugas <i class="fa-solid fa-arrow-right"></i></a>
     </div></div>
     <div class="col-12"><div class="lms-card">

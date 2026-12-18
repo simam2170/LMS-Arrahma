@@ -1,4 +1,4 @@
-@extends('layouts.siswa')
+@extends('layouts.siswa.app')
 @section('title','Modul & Bahan Ajar')
 @section('content')
 @php $ico = ['pdf' => 'fa-file-pdf', 'video' => 'fa-circle-play', 'slide' => 'fa-file-powerpoint', 'tautan' => 'fa-link']; @endphp

@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Kontrol Presensi Kelas')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -17,7 +17,7 @@
     <label class="mt-3">Durasi sesi (menit)</label>
     <input type="number" id="durasi" class="form-control" value="{{ $sesiAktif ? $sesiAktif->durasiMenit() : 15 }}" min="1">
     <div class="text-center my-4">
-      <div class="lms-code" id="kode-aktif">––––––</div>
+      <div class="lms-code" id="kode-aktif">â€“â€“â€“â€“â€“â€“</div>
       <span id="status-sesi" class="lms-pill">Sesi ditutup</span> <small id="sisa" class="ms-2"></small>
     </div>
     <button type="button" id="btn-kode" class="theme-btn">Buka Sesi & Buat Kode</button>
@@ -43,7 +43,7 @@
 
   <div class="col-12"><div class="lms-card"><h3>Pengajuan Izin / Sakit</h3><div class="lms-wrap"><table class="lms-table">
     <thead><tr><th>Siswa</th><th>Jenis</th><th>Tanggal</th><th>Keterangan</th><th>Surat</th><th>Keputusan</th></tr></thead><tbody>
-    @forelse($izin as $z)<tr><td><b>{{ $z->siswa->nama ?? '-' }}</b></td><td>{{ ucfirst($z->jenis) }}</td><td>{{ $z->tanggal->format('d M Y') }}</td><td>{{ $z->keterangan }}</td><td>@if($z->foto_surat)<a href="{{ route('guru.presensi.izin.surat', $z) }}" target="_blank" class="lms-pill info">Lihat foto</a>@else – @endif</td>
+    @forelse($izin as $z)<tr><td><b>{{ $z->siswa->nama ?? '-' }}</b></td><td>{{ ucfirst($z->jenis) }}</td><td>{{ $z->tanggal->format('d M Y') }}</td><td>{{ $z->keterangan }}</td><td>@if($z->foto_surat)<a href="{{ route('guru.presensi.izin.surat', $z) }}" target="_blank" class="lms-pill info">Lihat foto</a>@else â€“ @endif</td>
       <td class="keputusan">
         @if($z->status === 'menunggu')
           <form method="POST" action="{{ route('guru.presensi.izin.keputusan', $z) }}" class="d-inline">@csrf @method('PATCH')<input type="hidden" name="status" value="disetujui"><button type="submit" class="lms-btn-sm ok">Setujui</button></form>

@@ -1,4 +1,4 @@
-<!--<< All JS Plugins >>-->
+        <!--<< All JS Plugins >>-->
         <script src="{{ asset('lms/assets/js/jquery-3.7.1.min.js') }}"></script>
         <!--<< Viewport Js >>-->
         <script src="{{ asset('lms/assets/js/viewport.jquery.js') }}"></script>
@@ -31,5 +31,4 @@
         <!--<< Main.js >>-->
         <script src="{{ asset('lms/assets/js/main.js') }}"></script>
         <script src="{{ asset('lms/assets/js/lms.js') }}"></script>
-        @if($role === 'guru')<script src="{{ asset('lms/assets/js/guru.js') }}"></script>@endif
         @stack('scripts')

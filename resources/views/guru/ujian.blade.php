@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Bank Soal & Pembuat Ujian (CBT)')
 @section('content')
 @php
@@ -14,7 +14,7 @@
     <div class="lms-tabs">@foreach(['all'=>'Semua','mudah'=>'Mudah','sedang'=>'Sedang','sulit'=>'Sulit'] as $k=>$l)<button type="button" data-filter="{{ $k }}" class="{{ $loop->first?'active':'' }}">{{ $l }}</button>@endforeach</div>
     @forelse($soal as $s)
       <div class="lms-item" data-status="{{ $s->kesulitan }}">
-        <div><h5>{{ $s->pertanyaan }}</h5><small>{{ $s->mataPelajaran->nama ?? '-' }} · {{ $jenisLabel[$s->jenis] ?? $s->jenis }}@if($s->kompetensi_dasar) · KD {{ $s->kompetensi_dasar }}@endif · Bobot {{ $s->bobot }}</small></div>
+        <div><h5>{{ $s->pertanyaan }}</h5><small>{{ $s->mataPelajaran->nama ?? '-' }} Â· {{ $jenisLabel[$s->jenis] ?? $s->jenis }}@if($s->kompetensi_dasar) Â· KD {{ $s->kompetensi_dasar }}@endif Â· Bobot {{ $s->bobot }}</small></div>
         <div class="d-flex align-items-center gap-2">
           <span class="lms-pill {{ $pil[$s->kesulitan] ?? 'info' }}">{{ ucfirst($s->kesulitan) }}</span>
           <form method="POST" action="{{ route('guru.ujian.soal.destroy', $s) }}" onsubmit="return confirm('Hapus soal ini?')">
@@ -82,11 +82,11 @@
 
   <div class="col-lg-5"><div class="lms-card lms-form"><h3>Atur Ujian</h3>
     <form method="POST" action="{{ route('guru.ujian.store') }}">@csrf
-      <label>Nama ujian</label><input class="form-control mb-3" name="nama" value="{{ old('nama') }}" placeholder="PTS Ganjil – Matematika" required>
+      <label>Nama ujian</label><input class="form-control mb-3" name="nama" value="{{ old('nama') }}" placeholder="PTS Ganjil â€“ Matematika" required>
       <div class="row g-3 mb-3">
         <div class="col-12"><label>Kelas &amp; Mapel</label>
           <select name="pengampu_kelas_id" required>
-            @foreach($pengampu as $p)<option value="{{ $p->id }}" @selected(old('pengampu_kelas_id') == $p->id)>{{ $p->kelas->nama }} · {{ $p->mataPelajaran->nama }}</option>@endforeach
+            @foreach($pengampu as $p)<option value="{{ $p->id }}" @selected(old('pengampu_kelas_id') == $p->id)>{{ $p->kelas->nama }} Â· {{ $p->mataPelajaran->nama }}</option>@endforeach
           </select>
         </div>
         <div class="col-6"><label>Jenis</label>
@@ -131,9 +131,9 @@
     <tbody>@foreach($ujians as $u)
       <tr>
         <td><b>{{ $u->nama }}</b></td>
-        <td>{{ $u->pengampuKelas->kelas->nama ?? '-' }} · {{ $u->pengampuKelas->mataPelajaran->nama ?? '-' }}</td>
+        <td>{{ $u->pengampuKelas->kelas->nama ?? '-' }} Â· {{ $u->pengampuKelas->mataPelajaran->nama ?? '-' }}</td>
         <td><span class="lms-pill info">{{ strtoupper($u->jenis) }}</span></td>
-        <td>{{ $u->mulai_pada->format('d/m H:i') }} – {{ $u->selesai_pada->format('d/m H:i') }}</td>
+        <td>{{ $u->mulai_pada->format('d/m H:i') }} â€“ {{ $u->selesai_pada->format('d/m H:i') }}</td>
         <td>{{ $u->soal_ujians_count }} soal</td>
         <td><a href="{{ route('guru.koreksi', ['ujian_id' => $u->id]) }}" class="lms-btn-sm">Koreksi</a></td>
       </tr>

@@ -56,7 +56,14 @@
                                     @foreach ($daftar as $item)
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
-                                            <td><span class="d-block text-high-em">{{ \Illuminate\Support\Str::limit($item->judul, 60) }}</span></td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if ($item->gambar)
+                                                        <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->judul }}" class="rounded me-2" style="width: 44px; height: 44px; object-fit: cover;">
+                                                    @endif
+                                                    <span class="d-block text-high-em">{{ \Illuminate\Support\Str::limit($item->judul, 60) }}</span>
+                                                </div>
+                                            </td>
                                             <td>{{ $item->kategori }}</td>
                                             <td><span class="badge {{ $item->status == 'Terbit' ? 'badge-soft-success' : 'badge-soft-secondary' }} my-1 me-2">{{ $item->status }}</span></td>
                                             <td>{{ $item->tanggal_terbit ? $item->tanggal_terbit->format('d M Y H:i') : '-' }}</td>

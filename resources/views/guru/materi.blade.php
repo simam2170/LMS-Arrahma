@@ -1,4 +1,4 @@
-@extends('layouts.guru')
+@extends('layouts.guru.app')
 @section('title','Manajemen Modul & Bahan Ajar')
 @section('content')
 <section class="section-padding fix lms-bg"><div class="container">
@@ -31,7 +31,7 @@
               <option value="">Pilih kelas</option>
               @foreach($pengampu as $p)
                 <option value="{{ $p->id }}" data-mapel="{{ $p->mata_pelajaran_id }}" @selected(old('pengampu_kelas_id') == $p->id)>
-                  {{ $p->kelas->nama }} · {{ $p->mataPelajaran->nama }}
+                  {{ $p->kelas->nama }} Â· {{ $p->mataPelajaran->nama }}
                 </option>
               @endforeach
             </select>
@@ -82,7 +82,7 @@
     </div></div>
 
     <div class="col-lg-7"><div class="lms-card"><h3>Daftar Materi</h3><div class="lms-wrap"><table class="lms-table">
-      <thead><tr><th>Judul</th><th>Jenis</th><th>Kelas</th><th>Bab · TP · ATP</th><th>Status</th><th>Aksi</th></tr></thead>
+      <thead><tr><th>Judul</th><th>Jenis</th><th>Kelas</th><th>Bab Â· TP Â· ATP</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>
       @forelse($materi as $m)
         @php
@@ -93,7 +93,7 @@
           <td><b>{{ $m->judul }}</b></td>
           <td>{{ $m->jenis === 'pdf' ? 'PDF' : ucfirst($m->jenis) }}</td>
           <td>{{ $m->pengampuKelas->kelas->nama }}<br><small>{{ $m->pengampuKelas->mataPelajaran->nama }}</small></td>
-          <td>{{ $m->bab }}@if($tp) · {{ $tp->kode }} · ATP {{ $tp->urutan_atp }}@endif</td>
+          <td>{{ $m->bab }}@if($tp) Â· {{ $tp->kode }} Â· ATP {{ $tp->urutan_atp }}@endif</td>
           <td><span class="lms-pill {{ $warna }}">{{ $labelStatus }}</span></td>
           <td>
             <div class="d-flex flex-wrap gap-1">

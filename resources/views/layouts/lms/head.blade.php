@@ -1,12 +1,14 @@
-<head>
+    <!--<< Header Area >>-->
+    <head>
        <!-- ========== Meta Tags ========== -->
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="MA Ar-Rahma">
         <meta name="description" content="LMS MA Ar-Rahma">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <!-- ======== Page title ============ -->
-        <title>@yield('title') – LMS MA Ar-Rahma</title>
+        <title>@yield('title'){{ $titleSuffix ?? '' }} – LMS MA Ar-Rahma</title>
         <!--<< Favcion >>-->
          <link rel="shortcut icon" href="{{ asset('lms/assets/img/favicon.png') }}">
         <!--<< Bootstrap min.css >>-->
@@ -29,5 +31,4 @@
         <link rel="stylesheet" href="{{ asset('lms/assets/css/main.css') }}">
         <link rel="stylesheet" href="{{ asset('lms/assets/css/lms.css') }}">
         @stack('styles')
-                            
     </head>

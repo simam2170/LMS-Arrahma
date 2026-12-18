@@ -1,9 +1,9 @@
-<footer class="footer-section fix bg-cover" style="background-image: url({{ asset('lms/assets/img/home-1/footer-bg.jpg') }});">
+        <footer class="footer-section fix bg-cover" style="background-image: url({{ asset('lms/assets/img/home-1/footer-bg.jpg') }});">
             <div class="container"><div class="footer-wrapper"><div class="row"><div class="col-xl-12"><div class="footer-item">
                 <h2 class="text">MA Ar-Rahma – Learning Management System</h2>
                 <div class="footer-list-item">
-                    <a href="{{ route($role.'.dashboard') }}"><span class="lms-logo lms-logo-white">MA <b>Ar-Rahma</b></span></a>
-                    <ul class="footer-list">@foreach(array_slice($menu, 0, 5) as $m)<li><a href="{{ route($role.'.'.$m[0]) }}">{{ $m[1] }}</a></li>@endforeach</ul>
+                    <a href="{{ route('guru.dashboard') }}"><span class="lms-logo lms-logo-white">MA <b>Ar-Rahma</b></span></a>
+                    <ul class="footer-list"><li><a href="{{ route('guru.dashboard') }}">Dashboard</a></li><li><a href="{{ route('guru.materi') }}">Materi</a></li><li><a href="{{ route('guru.presensi') }}">Presensi</a></li><li><a href="{{ route('guru.tugas') }}">Tugas</a></li><li><a href="{{ route('guru.nilai') }}">Nilai</a></li></ul>
                 </div>
             </div></div></div></div></div>
         </footer>
